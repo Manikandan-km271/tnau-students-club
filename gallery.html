@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TNAU Students Club | Gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700;800&family=Oswald:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+
+/* =================================================
+   GLOBAL THEME
+================================================= */
+
+:root {
+    --wine: #410d16;
+    --wine-dark: #27070d;
+    --wine-light: #681b25;
+    --wine-soft: #762b32;
+    --cream: #fff0dc;
+    --cream-light: #fff8ed;
+    --paper: #fffaf2;
+    --gold: #e8b979;
+    --orange: #e45a18;
+    --orange-dark: #c94310;
+    --ink: #32171a;
+    --muted: #79666a;
+    --shadow: 0 12px 30px rgba(50, 15, 20, .12);
+}
+
+/* =================================================
+   GLOBAL RESET
+================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 120px;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--cream-light);
+    color: var(--ink);
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+/* =================================================
+   HEADER - SAME AS MAIN INDEX.HTML
+================================================= */
+
+header {
+    position: relative;
+    z-index: 1000;
+    width: 100%;
+    min-height: 104px;
+    padding: 10px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    background: linear-gradient(110deg, #26070d, #430d17 55%, #2d080e);
+    border-bottom: 1px solid rgba(232,185,121,.5);
+    box-shadow: 0 8px 25px rgba(0,0,0,.25);
+}
+
+/* HEADER LOGO */
+
+.contain {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-width: 0;
+}
+
+.studlogo {
+    width: 78px;
+    height: 78px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,.25));
+}
+
+.logo {
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .3px;
+}
+
+.logo::after {
+    content: "Tamil Nadu Agricultural University";
+    display: block;
+    margin-top: 5px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(255,255,255,.8);
+    letter-spacing: .3px;
+}
+
+/* DESKTOP NAVIGATION */
+
+header nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+}
+
+nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 17px;
+    color: rgba(255,255,255,.92);
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 30px;
+    white-space: nowrap;
+    transition: .3s ease;
+}
+
+nav a:hover,
+nav a.active {
+    color: white;
+    background: linear-gradient(120deg, rgba(226,86,23,.35), rgba(232,185,121,.12));
+    border: 1px solid rgba(232,185,121,.7);
+    box-shadow: 0 0 16px rgba(226,86,23,.18);
+}
+
+/* MOBILE MENU */
+
+.menu-toggle {
+    display: none;
+    width: 45px;
+    height: 45px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(232,185,121,.4);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.menu-toggle span {
+    width: 23px;
+    height: 2px;
+    background: white;
+    border-radius: 5px;
+    transition: .3s ease;
+}
+
+.menu-toggle.active span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+}
+
+.menu-toggle.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-toggle.active span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+}
+
+/* =================================================
+   GALLERY PAGE BANNER
+================================================= */
+
+.page-banner {
+    position: relative;
+    isolation: isolate;
+    min-height: 270px;
+    padding: 65px 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(118,43,50,.55),
+            transparent 35%
+        ),
+        linear-gradient(
+            110deg,
+            #27070d,
+            #410d16 55%,
+            #681b25
+        );
+
+    border-bottom: 3px solid var(--gold);
+}
+
+.page-banner::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    width: 480px;
+    height: 480px;
+
+    top: -300px;
+    right: 8%;
+
+    border: 1px solid rgba(232,185,121,.15);
+    background: rgba(118,43,50,.12);
+
+    transform: rotate(35deg);
+    pointer-events: none;
+}
+
+.page-banner::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    width: 250px;
+    height: 250px;
+
+    bottom: -180px;
+    left: 10%;
+
+    border: 1px solid rgba(232,185,121,.13);
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+.page-banner-content {
+    position: relative;
+    z-index: 2;
+    width: min(90%, 1250px);
+    margin: 0 auto;
+}
+
+.page-banner .eyebrow {
+    display: block;
+    margin-bottom: 12px;
+
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+}
+
+.page-banner h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 55px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--cream);
+}
+
+.page-banner p {
+    margin-top: 13px;
+    color: rgba(255,255,255,.82);
+    font-size: 14px;
+    letter-spacing: .5px;
+}
+
+/* =================================================
+   MAIN GALLERY CONTENT
+================================================= */
+
+main {
+    width: min(88%, 1250px);
+    margin: 0 auto;
+    padding: 55px 0 80px;
+}
+
+/* INTRODUCTION */
+
+.gallery-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 65px;
+}
+
+.section-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+
+    color: #a53c21;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+
+    margin-bottom: 10px;
+}
+
+.section-label::before,
+.section-label::after {
+    content: "";
+    width: 55px;
+    height: 1px;
+    background: var(--gold);
+}
+
+.gallery-intro h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 3vw, 36px);
+    font-weight: 700;
+    color: var(--wine);
+    line-height: 1.4;
+    margin-bottom: 12px;
+}
+
+.gallery-intro p {
+    max-width: 700px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+/* =================================================
+   INDIVIDUAL EVENT GALLERY SECTION
+================================================= */
+
+.event-gallery {
+    margin-bottom: 75px;
+}
+
+.event-gallery:last-child {
+    margin-bottom: 0;
+}
+
+/* EVENT HEADING */
+
+.event-heading {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 27px;
+}
+
+.event-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--wine);
+    white-space: nowrap;
+}
+
+.event-heading::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+/* EVENT SUBTITLE */
+
+.event-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: -17px;
+    margin-bottom: 23px;
+}
+
+/* =================================================
+   PHOTO GRID
+================================================= */
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+/* PHOTO CARD */
+
+.photo-card {
+    position: relative;
+    height: 260px;
+    overflow: hidden;
+
+    border-radius: 15px;
+    background: #eaded0;
+
+    border: 1px solid rgba(126,52,54,.18);
+
+    box-shadow: 0 8px 24px rgba(50,15,20,.10);
+
+    transition:
+        transform .35s ease,
+        box-shadow .35s ease,
+        border-color .35s ease;
+}
+
+.photo-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    transition: transform .5s ease;
+}
+
+.photo-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(232,185,121,.8);
+    box-shadow: 0 16px 32px rgba(50,15,20,.17);
+}
+
+.photo-card:hover img {
+    transform: scale(1.07);
+}
+
+/* PHOTO OVERLAY */
+
+.photo-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        to top,
+        rgba(39,7,13,.48),
+        transparent 45%
+    );
+
+    opacity: 0;
+    transition: .35s ease;
+    pointer-events: none;
+}
+
+.photo-card:hover::after {
+    opacity: 1;
+}
+
+/* PHOTO NUMBER */
+
+.photo-number {
+    position: absolute;
+    bottom: 13px;
+    left: 15px;
+    z-index: 2;
+
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+
+    opacity: 0;
+    transform: translateY(8px);
+    transition: .35s ease;
+}
+
+.photo-card:hover .photo-number {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* =================================================
+   GALLERY SEPARATOR
+================================================= */
+
+.gallery-separator {
+    width: 100%;
+    height: 1px;
+    margin-top: 65px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(232,185,121,.7),
+        transparent
+    );
+}
+
+/* =================================================
+   FOOTER - SAME AS MAIN INDEX.HTML
+================================================= */
+
+footer {
+    position: relative;
+    padding: 30px 6%;
+    background: linear-gradient(110deg, #28070d, #4a101b, #2a070d);
+    color: rgba(255,245,230,.85);
+    border-top: 3px solid var(--orange);
+    text-align: center;
+    overflow: hidden;
+}
+
+.footer-inner {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+}
+
+.footer-line {
+    height: 1px;
+    flex: 1;
+    max-width: 230px;
+    background: var(--gold);
+}
+
+footer p {
+    font-size: 11px;
+    letter-spacing: 4px;
+    font-weight: 500;
+}
+
+.social-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin-bottom: 22px;
+}
+
+.social-links a {
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+    transition: .3s ease;
+}
+
+.social-links a:hover {
+    color: var(--gold);
+    transform: translateY(-3px);
+}
+
+/* =================================================
+   TABLET RESPONSIVE
+================================================= */
+
+@media (max-width: 1100px) {
+
+    header {
+        padding: 10px 4%;
+    }
+
+    .studlogo {
+        width: 65px;
+        height: 65px;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    nav a {
+        padding: 10px 11px;
+        font-size: 12px;
+    }
+
+    main {
+        width: 90%;
+    }
+
+    .photo-grid {
+        gap: 18px;
+    }
+
+    .photo-card {
+        height: 230px;
+    }
+
+}
+
+/* =================================================
+   MOBILE RESPONSIVE
+================================================= */
+
+@media (max-width: 768px) {
+
+    header {
+        min-height: 80px;
+        padding: 8px 5%;
+        gap: 12px;
+    }
+
+    .contain {
+        gap: 11px;
+    }
+
+    .studlogo {
+        width: 58px;
+        height: 58px;
+    }
+
+    .logo {
+        font-size: 16px;
+    }
+
+    .logo::after {
+        font-size: 9px;
+    }
+
+    .menu-toggle {
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    header nav {
+        position: absolute;
+        top: calc(100% + 1px);
+        right: 4%;
+        width: min(290px, 92vw);
+        padding: 12px;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        background: #310a12;
+        border: 1px solid rgba(232,185,121,.4);
+        border-radius: 13px;
+        box-shadow: 0 15px 35px rgba(0,0,0,.3);
+    }
+
+    header nav.show {
+        display: flex;
+        animation: menuReveal .25s ease;
+    }
+
+    nav a {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 12px 15px;
+        font-size: 13px;
+    }
+
+    @keyframes menuReveal {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* BANNER */
+
+    .page-banner {
+        min-height: 225px;
+        padding: 50px 20px;
+    }
+
+    .page-banner .eyebrow {
+        font-size: 10px;
+        letter-spacing: 4px;
+    }
+
+    .page-banner h1 {
+        font-size: 35px;
+    }
+
+    .page-banner p {
+        font-size: 12px;
+    }
+
+    /* MAIN */
+
+    main {
+        width: 88%;
+        padding: 42px 0 60px;
+    }
+
+    .gallery-intro {
+        margin-bottom: 48px;
+    }
+
+    .gallery-intro h2 {
+        font-size: 27px;
+    }
+
+    .gallery-intro p {
+        font-size: 13px;
+    }
+
+    /* EVENT SECTIONS */
+
+    .event-gallery {
+        margin-bottom: 55px;
+    }
+
+    .event-heading h2 {
+        font-size: 23px;
+    }
+
+    /* PHOTO GRID */
+
+    .photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .photo-card {
+        height: 210px;
+    }
+
+    /* FOOTER */
+
+    .footer-inner {
+        gap: 10px;
+    }
+
+    footer p {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+    .footer-line {
+        max-width: 60px;
+    }
+
+}
+
+/* =================================================
+   SMALL MOBILE
+================================================= */
+
+@media (max-width: 520px) {
+
+    .studlogo {
+        width: 49px;
+        height: 49px;
+    }
+
+    .logo {
+        font-size: 14px;
+    }
+
+    .page-banner {
+        min-height: 200px;
+        padding: 42px 15px;
+    }
+
+    .page-banner .eyebrow {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .page-banner h1 {
+        font-size: 30px;
+    }
+
+    .page-banner p {
+        font-size: 11px;
+    }
+
+    .gallery-intro {
+        margin-bottom: 42px;
+    }
+
+    .section-label {
+        font-size: 10px;
+        letter-spacing: 2px;
+        gap: 8px;
+    }
+
+    .section-label::before,
+    .section-label::after {
+        width: 25px;
+    }
+
+    .event-heading h2 {
+        font-size: 21px;
+        white-space: normal;
+    }
+
+    .event-heading {
+        gap: 12px;
+    }
+
+    .photo-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .photo-card {
+        height: 250px;
+    }
+
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: .01ms !important;
+    }
+
+}
+
+</style>
+
+<style>
+/* Connected gallery additions — preserve the original wine/cream/gold theme */
+.featured-gallery{display:grid;grid-template-columns:1fr 1.12fr;gap:34px;align-items:center;margin:0 0 46px;padding:22px;background:linear-gradient(120deg,#27070d,#410d16 58%,#681b25);border:1px solid rgba(232,185,121,.55);border-radius:17px;box-shadow:0 14px 32px rgba(39,7,13,.18)}
+.featured-copy .section-label{color:#e8b979}.featured-copy h2{font:700 clamp(25px,3vw,36px)/1.2 'Playfair Display',serif;color:#fff0dc;margin:8px 0}.featured-copy p{color:rgba(255,240,220,.78);font-size:13px}
+.featured-frame{height:250px;position:relative;overflow:hidden;border:1px solid rgba(232,185,121,.7);border-radius:12px;background:#21060b}.featured-slide{position:absolute;inset:0;opacity:0;transition:opacity .55s ease}.featured-slide.active{opacity:1}.featured-slide img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s ease}.featured-frame:hover .featured-slide.active img{transform:scale(1.035)}.featured-caption{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 14px;color:#fff;background:linear-gradient(transparent,rgba(25,4,9,.94))}.featured-caption b{display:inline-block;background:#e8b979;color:#32171a;border-radius:20px;padding:4px 11px;font-size:9px;letter-spacing:1px}.featured-caption h3{font:600 19px 'Playfair Display',serif;margin-top:5px}.featured-caption p{font-size:11px;color:#fff0dc}.feature-nav{position:absolute;z-index:3;top:45%;width:36px;height:36px;border:1px solid #e8b979;border-radius:50%;background:#27070ddd;color:white;cursor:pointer;font-size:23px;transition:.3s ease}.feature-nav:hover{background:#e8b979;color:#27070d;transform:scale(1.06)}.feature-prev{left:10px}.feature-next{right:10px}
+.gallery-controls{display:grid;grid-template-columns:minmax(170px,230px) minmax(220px,1fr);gap:14px;align-items:center;margin:0 0 22px;padding:14px 0 18px;border-bottom:1px solid rgba(126,52,54,.25)}.gallery-year-control,.gallery-search-control{min-width:0;display:flex;align-items:center;gap:10px;color:var(--wine);font-size:12px;font-weight:600}.gallery-year-control select,.gallery-search-control input{width:100%;min-width:0;height:44px;border:1px solid rgba(104,27,37,.35);border-radius:28px;background:#fffaf2;color:var(--wine);padding:0 15px;outline:none;transition:border-color .3s ease,box-shadow .3s ease}.gallery-year-control select:focus,.gallery-search-control input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,185,121,.2)}.gallery-search-control{position:relative}.gallery-search-control i{position:absolute;left:16px;color:#9b684b}.gallery-search-control input{padding-left:42px}.gallery-status{font-size:11px;color:var(--muted);margin:0 0 20px}.event-gallery.dynamic-event{margin-bottom:58px;animation:galleryRise .55s ease both}.dynamic-event .event-heading{margin-bottom:12px}.dynamic-event .event-heading h2{white-space:normal}.dynamic-event .event-subtitle{margin:0 0 20px}.dynamic-event .photo-card{cursor:pointer}.gallery-empty{padding:35px 18px;text-align:center;color:var(--muted);background:#fffaf2;border:1px dashed rgba(104,27,37,.3);border-radius:14px}.photo-viewer{position:fixed;inset:0;z-index:3000;background:rgba(20,3,7,.94);display:none;align-items:center;justify-content:center;padding:28px}.photo-viewer.open{display:flex}.photo-viewer figure{margin:0;max-width:min(92vw,1100px);max-height:88vh;text-align:center}.photo-viewer figure img{max-width:100%;max-height:78vh;object-fit:contain;border:1px solid var(--gold);border-radius:10px;box-shadow:0 15px 60px #000}.photo-viewer figcaption{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;color:#fff0dc;padding-top:12px;font-size:12px}.photo-viewer figcaption small{color:var(--gold)}.viewer-close,.viewer-arrow{position:absolute;border:1px solid var(--gold);background:#2c080e;color:white;border-radius:50%;cursor:pointer;transition:.25s ease}.viewer-close:hover,.viewer-arrow:hover{background:var(--gold);color:#27070d}.viewer-close{right:22px;top:18px;width:42px;height:42px;font-size:27px}.viewer-arrow{top:50%;width:44px;height:44px;font-size:28px}.viewer-prev{left:20px}.viewer-next{right:20px}
+@keyframes galleryRise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.featured-gallery{grid-template-columns:1fr;gap:18px}.featured-copy{text-align:center}.featured-frame{height:230px}}
+@media(max-width:600px){main{width:92%;padding:32px 0 52px}.gallery-intro{margin-bottom:30px}.gallery-intro h2{font-size:25px}.gallery-intro p{font-size:12px}.featured-gallery{padding:15px;margin-bottom:30px;gap:12px}.featured-copy h2{font-size:25px}.featured-copy p{font-size:11px}.featured-frame{height:190px}.featured-caption h3{font-size:16px}.gallery-controls{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:8px;padding:10px 0 14px}.gallery-year-control{gap:5px;font-size:10px}.gallery-year-control select,.gallery-search-control input{height:42px;padding-left:11px;padding-right:9px;font-size:11px}.gallery-search-control input{padding-left:34px}.gallery-search-control i{left:13px;font-size:12px}.gallery-status{font-size:10px}.dynamic-event .event-heading h2{font-size:21px}.dynamic-event .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dynamic-event .photo-card{height:155px;border-radius:10px}.photo-viewer{padding:12px}.photo-viewer figure{max-width:94vw}.photo-viewer figure img{max-height:72vh}.viewer-prev{left:7px}.viewer-next{right:7px}.viewer-arrow{width:36px;height:36px;font-size:23px}.viewer-close{right:10px;top:10px}}
+@media(max-width:360px){.gallery-controls{grid-template-columns:1fr}.gallery-year-control select,.gallery-search-control input{height:40px}.dynamic-event .photo-card{height:135px}}
+</style>
+</head><body>
+<header>
+
+    <div class="contain">
+
+        <img
+            class="studlogo"
+            src="./Student Logo .png"
+            alt="TNAU Students Club Logo"
+        >
+
+        <div class="logo">
+            TNAU Student's Club Coimbatore
+        </div>
+
+    </div>
+
+    <button
+        class="menu-toggle"
+        id="menuToggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="navMenu"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav id="navMenu">
+
+        <a href="index.html">&nbsp; Home</a>
+
+        <a href="index.html#about">About</a>
+
+        <a href="office-bearers.html">Office Bearers</a>
+
+        <a href="clubs.html">Clubs</a>
+
+        <a href="events.html">Events</a>
+
+        <a href="gallery.html" class="active">Gallery</a>
+
+        <a href="index.html#contact">Contact</a>
+
+    </nav>
+
+</header>
+<section class="page-banner"><div class="page-banner-content"><span class="eyebrow">116TH STUDENTS CLUB</span><h1>Our Gallery</h1><p>Capturing Moments. Celebrating Memories. Creating Stories.</p></div></section>
+<main>
+<section class="gallery-intro"><div class="section-label">MEMORIES THAT LAST FOREVER</div><h2>Moments Through Our Lens</h2><p>Explore the memorable moments, celebrations and achievements of the TNAU Students Club through photographs from our events.</p></section>
+<section class="featured-gallery"><div class="featured-copy"><div class="section-label">FEATURED MOMENTS</div><h2>Stories Worth Remembering</h2><p>Relive the highlights and special moments from our events and celebrations.</p></div><div class="featured-frame" id="featuredFrame"><div id="featuredSlider" class="featured-slider"><div class="featured-empty">Loading featured moments...</div></div><button class="feature-nav feature-prev" id="featurePrev" aria-label="Previous featured photo">‹</button><button class="feature-nav feature-next" id="featureNext" aria-label="Next featured photo">›</button></div></section>
+<section class="gallery-controls"><label class="gallery-year-control"><span><i class="fa-regular fa-calendar"></i> Year</span><select id="galleryYear"><option value="All">All years</option></select></label><label class="gallery-search-control"><i class="fa-solid fa-magnifying-glass"></i><input id="gallerySearch" type="search" placeholder="Search event or photos..."></label></section>
+<div id="galleryStatus" class="gallery-status">Loading photographs...</div>
+<div id="galleryEventsContainer"><div class="gallery-empty" id="galleryLoading">Loading event collections...</div></div>
+<div id="galleryEmpty" class="gallery-empty" hidden>No photographs found. Try another search or year.</div>
+</main>
+<div class="photo-viewer" id="photoViewer" aria-hidden="true"><button class="viewer-close" id="viewerClose" aria-label="Close">×</button><button class="viewer-arrow viewer-prev" id="viewerPrev" aria-label="Previous">‹</button><figure><img id="viewerImage" src="" alt=""><figcaption><strong id="viewerTitle"></strong><span id="viewerMeta"></span><small id="viewerCount"></small></figcaption></figure><button class="viewer-arrow viewer-next" id="viewerNext" aria-label="Next">›</button></div>
+<footer>
+
+    <div class="social-links">
+
+        <a href="https://youtube.com/@studentsclubcoimbatore?si=mR8sIfZdPEkSWWnW" target="_blank" rel="noopener noreferrer" aria-label="YouTube">▶</a>
+
+        <a href="https://www.instagram.com/tnau_students_club_coimbatore?lqvp=MTVyejN3NjlrYnY2aQ==" target="_blank" rel="noopener noreferrer" aria-label="Instagram">◎</a>
+
+        <a href="#" aria-label="Facebook">f</a>
+
+        <a href="#" aria-label="X">𝕏</a>
+
+        <a href="#" aria-label="LinkedIn">in</a>
+
+    </div>
+
+    <div class="footer-inner">
+
+        <div class="footer-line"></div>
+
+        <p>
+            TAMIL NADU AGRICULTURAL UNIVERSITY
+        </p>
+
+        <div class="footer-line"></div>
+
+    </div>
+
+    <p style="
+        margin-top:15px;
+        font-size:10px;
+        letter-spacing:1px;
+    ">
+        © 2026 TNAU Students Club
+    </p>
+
+</footer>
+<script>
+const GALLERY_SUPABASE_URL="https://qhnprftpirissxeyftwc.supabase.co";
+const GALLERY_SUPABASE_KEY="sb_publishable_iNYKkAQh3wmmt2r63-lm2g_rO5EDwIt";
+const galleryDb=window.supabase.createClient(GALLERY_SUPABASE_URL,GALLERY_SUPABASE_KEY);
+let galleryPhotos=[],galleryEvents=[],visiblePhotos=[],activePhoto=0,featuredIndex=0,featuredPhotos=[];
+const $g=id=>document.getElementById(id);
+const safeG=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateYear=v=>{if(!v)return '';const d=new Date(v+'T00:00:00');return Number.isNaN(d.getTime())?'':String(d.getFullYear())};
+async function loadPublicGallery(){
+ const status=$g('galleryStatus');status.textContent='Loading photographs...';
+ const [ev,ph]=await Promise.all([
+  galleryDb.from('gallery_events').select('*').eq('is_published',true).order('event_date',{ascending:false,nullsFirst:false}).order('sort_order'),
+  galleryDb.from('gallery_photos').select('*, gallery_events(title,event_date,category)').eq('is_published',true).order('sort_order').order('created_at',{ascending:false})
+ ]);
+ if(ev.error||ph.error){status.textContent='Unable to load gallery: '+(ev.error||ph.error).message+'. Please check the Gallery SQL setup and public read permissions.';$g('galleryEventsContainer').innerHTML='';return;}
+ galleryEvents=ev.data||[];galleryPhotos=ph.data||[];status.textContent=galleryPhotos.length+' photographs across '+galleryEvents.length+' event collections';
+ const years=[...new Set(galleryPhotos.map(p=>dateYear(p.taken_on||p.gallery_events?.event_date)).filter(Boolean))].sort((a,b)=>b-a);
+ $g('galleryYear').innerHTML='<option value="All">All years</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join('');
+ renderFeatured();renderGallery();
+}
+function renderFeatured(){featuredPhotos=galleryPhotos.filter(p=>p.is_featured);const box=$g('featuredSlider');if(!featuredPhotos.length){box.innerHTML='<div class="featured-empty">Featured photographs will appear here once selected by the Main Admin.</div>';return;}if(featuredIndex>=featuredPhotos.length)featuredIndex=0;box.innerHTML=featuredPhotos.map((p,i)=>`<article class="featured-slide ${i===featuredIndex?'active':''}"><img src="${safeG(p.image_url)}" alt="${safeG(p.title||'Featured event')}"><div class="featured-caption"><b>FEATURED EVENT</b><h3>${safeG(p.gallery_events?.title||p.title||'TNAU Students Club')}</h3><p>${safeG(p.title||'Memorable moments')} ${p.gallery_events?.event_date?' · '+safeG(p.gallery_events.event_date):''}</p></div></article>`).join('');}
+function moveFeatured(d){if(!featuredPhotos.length)return;featuredIndex=(featuredIndex+d+featuredPhotos.length)%featuredPhotos.length;renderFeatured();}
+function renderGallery(){
+ const year=$g('galleryYear').value,term=$g('gallerySearch').value.trim().toLowerCase();
+ visiblePhotos=galleryPhotos.filter(p=>{const yr=dateYear(p.taken_on||p.gallery_events?.event_date);return(year==='All'||yr===year)&&(!term||[p.title,p.gallery_events?.title,p.category].join(' ').toLowerCase().includes(term));});
+ const groups=new Map();visiblePhotos.forEach(p=>{const id=p.event_id||p.gallery_event_id||p.gallery_events?.id||'uncategorized';if(!groups.has(id))groups.set(id,{title:p.gallery_events?.title||'Other Moments',date:p.gallery_events?.event_date||'',photos:[]});groups.get(id).photos.push(p);});
+ $g('galleryEventsContainer').innerHTML=[...groups.values()].map((g,gi)=>`<section class="event-gallery dynamic-event"><div class="event-heading"><h2>${safeG(g.title)}</h2></div>${g.date?`<p class="event-subtitle">${safeG(g.date)}</p>`:''}<div class="photo-grid">${g.photos.map(p=>{const index=visiblePhotos.indexOf(p);return `<article class="photo-card" onclick="openGalleryPhoto(${index})"><img src="${safeG(p.image_url)}" alt="${safeG(p.title||g.title)}" loading="lazy"><span class="photo-number">${String(index+1).padStart(2,'0')}</span></article>`;}).join('')}</div></section>`).join('');
+ $g('galleryEmpty').hidden=visiblePhotos.length>0;$g('galleryStatus').textContent=`Showing ${visiblePhotos.length} of ${galleryPhotos.length} photographs`;
+}
+function openGalleryPhoto(i){activePhoto=i;showViewer();$g('photoViewer').classList.add('open');$g('photoViewer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function showViewer(){const p=visiblePhotos[activePhoto];if(!p)return;$g('viewerImage').src=p.image_url;$g('viewerImage').alt=p.title||'TNAU Students Club';$g('viewerTitle').textContent=p.gallery_events?.title||p.title||'TNAU Students Club';$g('viewerMeta').textContent=[p.title,p.taken_on||p.gallery_events?.event_date].filter(Boolean).join(' · ');$g('viewerCount').textContent=`${activePhoto+1} / ${visiblePhotos.length}`;}
+function moveViewer(d){if(!visiblePhotos.length)return;activePhoto=(activePhoto+d+visiblePhotos.length)%visiblePhotos.length;showViewer();}
+function closeViewer(){$g('photoViewer').classList.remove('open');$g('photoViewer').setAttribute('aria-hidden','true');document.body.style.overflow='';}
+$g('galleryYear').addEventListener('change',renderGallery);$g('gallerySearch').addEventListener('input',renderGallery);$g('featurePrev').addEventListener('click',()=>moveFeatured(-1));$g('featureNext').addEventListener('click',()=>moveFeatured(1));$g('viewerClose').addEventListener('click',closeViewer);$g('viewerPrev').addEventListener('click',()=>moveViewer(-1));$g('viewerNext').addEventListener('click',()=>moveViewer(1));$g('photoViewer').addEventListener('click',e=>{if(e.target.id==='photoViewer')closeViewer();});document.addEventListener('keydown',e=>{if(!$g('photoViewer').classList.contains('open'))return;if(e.key==='Escape')closeViewer();if(e.key==='ArrowLeft')moveViewer(-1);if(e.key==='ArrowRight')moveViewer(1);});
+const menuToggle=document.getElementById('menuToggle'),navMenu=document.getElementById('navMenu');menuToggle.addEventListener('click',()=>{navMenu.classList.toggle('show');menuToggle.classList.toggle('active');menuToggle.setAttribute('aria-expanded',navMenu.classList.contains('show'));});navMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navMenu.classList.remove('show');menuToggle.classList.remove('active');menuToggle.setAttribute('aria-expanded','false');}));
+loadPublicGallery();
+</script></body></html>

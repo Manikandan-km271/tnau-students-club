@@ -1,0 +1,1593 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+ <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TNAU Students Club</title>
+
+    <link rel="icon" type="image/png" sizes="150x150" href="Wing logo.png">
+<link rel="icon" type="image/png" sizes="192x192" href="Wing logo.png">
+<link rel="apple-touch-icon" href="Wing logo.png">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Games Club | TNAU Students Club</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+
+:root {
+    --wine: #410d16;
+    --wine-dark: #27070d;
+    --wine-light: #681b25;
+    --wine-soft: #762b32;
+    --cream: #fff0dc;
+    --cream-light: #fff8ed;
+    --paper: #fffaf2;
+    --gold: #e8b979;
+    --gold-light: #f5d5a5;
+    --orange: #e45a18;
+    --orange-dark: #c94310;
+    --ink: #32171a;
+    --muted: #79666a;
+    --line: rgba(232,185,121,.25);
+    --shadow: 0 12px 30px rgba(50,15,20,.12);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--cream-light);
+    color: var(--ink);
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* HEADER */
+
+header {
+    position: relative;
+    z-index: 1000;
+    width: 100%;
+    min-height: 104px;
+    padding: 10px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    background: linear-gradient(110deg, #26070d, #430d17 55%, #2d080e);
+    border-bottom: 1px solid rgba(232,185,121,.5);
+    box-shadow: 0 8px 25px rgba(0,0,0,.25);
+}
+
+.contain {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-width: 0;
+}
+
+.studlogo {
+    width: 78px;
+    height: 78px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,.25));
+}
+
+.logo {
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .3px;
+}
+
+.logo::after {
+    content: "Tamil Nadu Agricultural University";
+    display: block;
+    margin-top: 5px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(255,255,255,.8);
+    letter-spacing: .3px;
+}
+
+header nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+}
+
+nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 17px;
+    color: rgba(255,255,255,.92);
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 30px;
+    white-space: nowrap;
+    transition: .3s ease;
+}
+
+nav a:hover,
+nav a.active {
+    color: white;
+    background: linear-gradient(120deg,rgba(226,86,23,.35),rgba(232,185,121,.12));
+    border: 1px solid rgba(232,185,121,.7);
+    box-shadow: 0 0 16px rgba(226,86,23,.18);
+}
+
+/* MOBILE MENU */
+
+.menu-toggle {
+    display: none;
+    width: 45px;
+    height: 45px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(232,185,121,.4);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.menu-toggle span {
+    width: 23px;
+    height: 2px;
+    background: white;
+    border-radius: 5px;
+    transition: .3s ease;
+}
+
+.menu-toggle.active span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+}
+
+.menu-toggle.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-toggle.active span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+}
+
+/* PAGE BANNER */
+
+.page-banner {
+    position: relative;
+    min-height: 290px;
+    padding: 65px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+    color: white;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(232,185,121,.13), transparent 28%),
+        radial-gradient(circle at 85% 80%, rgba(226,86,23,.15), transparent 30%),
+        linear-gradient(120deg, #27070d, #4b101c 55%, #2b080f);
+    border-bottom: 3px solid var(--gold);
+}
+
+.page-banner::before,
+.page-banner::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 1px solid rgba(232,185,121,.15);
+    border-radius: 50%;
+}
+
+.page-banner::before {
+    left: -90px;
+    top: -100px;
+}
+
+.page-banner::after {
+    right: -90px;
+    bottom: -110px;
+}
+
+.banner-label {
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 5px;
+    margin-bottom: 14px;
+}
+
+.page-banner h1 {
+    position: relative;
+    z-index: 1;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 5vw, 58px);
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.page-banner p {
+    position: relative;
+    z-index: 1;
+    color: rgba(255,255,255,.8);
+    font-size: 14px;
+    letter-spacing: .5px;
+}
+
+/* SECTION HEADINGS */
+
+.section {
+    padding: 75px 7%;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 38px;
+}
+
+.section-heading span {
+    color: var(--orange);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 4px;
+}
+
+.section-heading h2 {
+    color: var(--wine);
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 4vw, 42px);
+    margin-top: 9px;
+}
+
+.heading-line {
+    width: 65px;
+    height: 3px;
+    margin: 15px auto 0;
+    border-radius: 10px;
+    background: linear-gradient(90deg,var(--orange),var(--gold));
+}
+
+/* ABOUT US */
+
+.about-section {
+    background: var(--cream-light);
+}
+
+.about-container {
+    max-width: 1150px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: 45px;
+    align-items: center;
+}
+
+.about-content {
+    padding: 15px 0;
+}
+
+.about-content .small-title {
+    color: var(--orange);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.about-content h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--wine);
+    font-size: clamp(30px, 4vw, 42px);
+    line-height: 1.25;
+    margin-bottom: 22px;
+}
+
+.about-content p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 2;
+    margin-bottom: 15px;
+}
+
+/* CIRCULAR CLUB LOGO */
+
+.club-logo-space {
+    width: 300px;
+    height: 300px;
+    min-height: unset;
+    margin: auto;
+    padding: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    border: 3px dashed var(--gold);
+    background: linear-gradient(145deg, #fffaf2, #fff0dc);
+    box-shadow: 0 12px 30px rgba(50,15,20,.10);
+    position: relative;
+    overflow: hidden;
+}
+
+.club-logo-space::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(104,27,37,.2);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.club-logo-img {
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+    border-radius: 50%;
+    position: relative;
+    z-index: 2;
+    display: block;
+}
+
+/* MEMBERS SECTION */
+
+.members-section {
+    padding: 75px 7% 90px;
+    background: #fff4e7;
+}
+
+.members-container {
+    max-width: 1150px;
+    margin: auto;
+}
+
+.members-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+/* MEMBER CARDS */
+
+.person {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 28px 17px 25px;
+    background: var(--paper);
+    border: 1px solid rgba(232,185,121,.35);
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(50,15,20,.09);
+    transition: .35s ease;
+}
+
+.person::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg,var(--wine),var(--orange),var(--gold));
+}
+
+.person:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 35px rgba(50,15,20,.15);
+    border-color: var(--gold);
+}
+
+.person-image {
+    width: 145px;
+    height: 145px;
+    margin: 5px auto 19px;
+    padding: 5px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    background: #fff0dc;
+    overflow: hidden;
+}
+
+.person-image img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+
+.person h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--wine);
+    margin-bottom: 11px;
+    line-height: 1.4;
+}
+
+.role {
+    display: inline-block;
+    padding: 7px 13px;
+    margin-bottom: 13px;
+    color: var(--wine);
+    background: rgba(232,185,121,.22);
+    border: 1px solid rgba(232,185,121,.6);
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .4px;
+}
+
+.person .course {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+    min-height: 45px;
+}
+
+.person .club-year {
+    color: var(--orange);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-top: 13px;
+}
+
+
+/* PUBLISHED EVENTS */
+.events-section {
+    padding: 75px 7% 85px;
+    background: var(--cream-light);
+}
+.events-container {
+    max-width: 1150px;
+    margin: auto;
+}
+.events-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+.event-card {
+    position: relative;
+    overflow: hidden;
+    padding: 26px 23px;
+    background: var(--paper);
+    border: 1px solid rgba(232,185,121,.45);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    transition: .3s ease;
+}
+.event-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+}
+.event-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: linear-gradient(var(--wine),var(--orange),var(--gold));
+}
+.event-type {
+    display: inline-block;
+    margin-bottom: 13px;
+    padding: 6px 11px;
+    color: var(--wine);
+    background: rgba(232,185,121,.22);
+    border: 1px solid rgba(232,185,121,.55);
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+.event-card h3 {
+    margin-bottom: 13px;
+    color: var(--wine);
+    font: 700 23px/1.3 'Playfair Display',serif;
+}
+.event-meta {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+.event-meta span {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    line-height: 1.6;
+}
+.event-meta i {
+    width: 15px;
+    margin-top: 3px;
+    color: var(--orange);
+}
+.event-description {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+.event-registration {
+    display: inline-flex;
+    margin-top: 18px;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .3px;
+}
+.event-registration.open {
+    color: #17633a;
+    background: #e7f5eb;
+    border: 1px solid #b9dfc5;
+}
+.event-registration.closed {
+    color: #8b3434;
+    background: #fbeaea;
+    border: 1px solid #efc5c5;
+}
+.event-countdown{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff7e9;border:1px solid #ead2aa;color:#68431c;font-size:12px;line-height:1.6}
+.event-countdown strong{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.event-countdown.expired{background:#fbeaea;border-color:#efc5c5;color:#8b3434}
+.event-countdown.closed{background:#f4eeee;border-color:#dfcaca;color:#743b3b}
+.events-message {
+    grid-column: 1 / -1;
+    padding: 28px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--paper);
+    border: 1px dashed rgba(104,27,37,.3);
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+.events-message.error {
+    color: #8b3434;
+}
+@media(max-width:900px) {
+    .events-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+    .events-section { padding: 55px 6% 65px; }
+    .events-grid { grid-template-columns: 1fr; }
+}
+
+/* FOOTER */
+
+footer {
+    position: relative;
+    padding: 30px 6%;
+    background: linear-gradient(110deg,#28070d,#4a101b,#2a070d);
+    color: rgba(255,245,230,.85);
+    border-top: 3px solid var(--orange);
+    text-align: center;
+    overflow: hidden;
+}
+
+.footer-inner {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+}
+
+.footer-line {
+    height: 1px;
+    flex: 1;
+    max-width: 230px;
+    background: var(--gold);
+}
+
+footer p {
+    font-size: 11px;
+    letter-spacing: 4px;
+    font-weight: 500;
+}
+
+.social-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin-bottom: 22px;
+}
+
+.social-links a {
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+    transition: .3s ease;
+}
+
+.social-links a:hover {
+    color: var(--gold);
+    transform: translateY(-3px);
+}
+
+/* TABLET */
+
+@media(max-width:1000px) {
+
+    .members-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .about-container {
+        gap: 25px;
+    }
+
+    header {
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+
+    nav a {
+        padding: 10px 11px;
+        font-size: 12px;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .studlogo {
+        width: 65px;
+        height: 65px;
+    }
+}
+
+/* MOBILE */
+
+@media(max-width:768px) {
+
+    header {
+        min-height: 80px;
+        padding: 8px 5%;
+        gap: 12px;
+    }
+
+    .contain {
+        gap: 11px;
+    }
+
+    .studlogo {
+        width: 58px;
+        height: 58px;
+    }
+
+    .logo {
+        font-size: 16px;
+    }
+
+    .logo::after {
+        font-size: 9px;
+    }
+
+    .menu-toggle {
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    header nav {
+        position: absolute;
+        top: calc(100% + 1px);
+        right: 4%;
+        width: min(290px,92vw);
+        padding: 12px;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        background: #310a12;
+        border: 1px solid rgba(232,185,121,.4);
+        border-radius: 13px;
+        box-shadow: 0 15px 35px rgba(0,0,0,.3);
+    }
+
+    header nav.show {
+        display: flex;
+        animation: menuReveal .25s ease;
+    }
+
+    nav a {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 12px 15px;
+        font-size: 13px;
+    }
+
+    @keyframes menuReveal {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .page-banner {
+        min-height: 230px;
+        padding: 50px 18px;
+    }
+
+    .page-banner p {
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .section {
+        padding: 55px 6%;
+    }
+
+    .about-container {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .about-content {
+        text-align: center;
+    }
+
+    .club-logo-space {
+        width: 250px;
+        height: 250px;
+        min-height: unset;
+    }
+
+    .members-section {
+        padding: 55px 6% 65px;
+    }
+
+    .members-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .person {
+        padding: 23px 12px;
+    }
+
+    .person-image {
+        width: 115px;
+        height: 115px;
+    }
+
+    .person h3 {
+        font-size: 16px;
+    }
+
+    .person .course {
+        font-size: 11px;
+    }
+}
+
+/* SMALL MOBILE */
+
+@media(max-width:480px) {
+
+    .members-grid {
+        grid-template-columns: 1fr;
+        max-width: 340px;
+        margin: auto;
+    }
+
+    .person {
+        padding: 27px 20px;
+    }
+
+    .person-image {
+        width: 135px;
+        height: 135px;
+    }
+
+    .person h3 {
+        font-size: 19px;
+    }
+
+    .page-banner h1 {
+        font-size: 36px;
+    }
+
+    .footer-inner {
+        gap: 10px;
+    }
+
+    footer p {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+    .footer-line {
+        max-width: 60px;
+    }
+}
+
+
+/* Premium event cards and clear registration action */
+.events-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;align-items:stretch}
+.event-card{position:relative;display:flex;flex-direction:column;min-height:310px;padding:26px 24px 22px;border:1px solid rgba(232,185,121,.45);border-radius:20px;background:linear-gradient(145deg,#fffaf2 0%,#fff0dc 100%);box-shadow:0 14px 34px rgba(39,7,13,.10);overflow:hidden;transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+.event-card:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#681b25,#e8b979,#e45a18)}
+.event-card:hover{transform:translateY(-7px);box-shadow:0 22px 42px rgba(39,7,13,.18);border-color:#e8b979}
+.event-card h3{font-family:'Playfair Display',serif;font-size:25px;line-height:1.25;color:#410d16;margin:14px 0 16px}
+.event-type{display:inline-flex;align-self:flex-start;padding:7px 12px;border-radius:30px;background:#410d16;color:#f5d5a5;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.event-meta{display:grid;gap:9px;color:#715c5d;font-size:13px;margin-bottom:14px}
+.event-meta span{display:flex;gap:9px;align-items:flex-start}
+.event-description{font-size:13px;line-height:1.7;color:#69575a;margin:0 0 18px}
+.event-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:15px;border-top:1px solid rgba(65,13,22,.12)}
+.event-registration{font-size:11px;font-weight:700;letter-spacing:.04em}
+.event-registration.open{color:#267448}.event-registration.closed{color:#9a3434}
+.register-now-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border-radius:30px;background:linear-gradient(110deg,#410d16,#681b25);color:#fff0dc!important;font-size:12px;font-weight:700;letter-spacing:.03em;border:1px solid #e8b979;box-shadow:0 7px 16px rgba(65,13,22,.2);transition:all .25s ease;white-space:nowrap}
+.register-now-btn:hover{background:linear-gradient(110deg,#e8b979,#f5d5a5);color:#410d16!important;transform:translateY(-2px)}
+.register-now-btn.is-closed{opacity:.55;pointer-events:none;filter:grayscale(.5)}
+.person .club-year{display:none!important}
+@media(max-width:600px){.events-grid{grid-template-columns:1fr;gap:16px}.event-card{min-height:0;padding:23px 18px 18px}.event-card h3{font-size:22px}.event-card-bottom{align-items:flex-start;flex-direction:column}.register-now-btn{width:100%}.members-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.person{padding:14px 10px}.person h3{font-size:13px}.person .course{font-size:11px;line-height:1.5}}
+@media(max-width:380px){.members-grid{grid-template-columns:1fr}.event-meta{font-size:12px}}
+
+
+/* PREMIUM EVENT CARD FINISH */
+.event-card{
+  display:flex;flex-direction:column;min-height:330px;
+  background:linear-gradient(145deg,#fffdf8 0%,#fff7eb 100%);
+  border:1px solid rgba(190,143,83,.38);
+  border-radius:20px;padding:25px 24px 21px;
+  box-shadow:0 12px 32px rgba(54,13,22,.09),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.event-card::after{
+  content:"";position:absolute;inset:0 0 auto;height:4px;
+  background:linear-gradient(90deg,var(--wine),var(--orange),var(--gold));
+}
+.event-card:hover{transform:translateY(-7px);box-shadow:0 20px 42px rgba(54,13,22,.15)}
+.event-card h3{font-size:25px;line-height:1.25;margin-bottom:15px}
+.event-type{letter-spacing:1px}
+.event-description{display:-webkit-box;-webkit-line-clamp:4;line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.event-card-bottom{margin-top:auto}
+.event-card .event-meta{padding:13px 14px;background:rgba(232,185,121,.10);border:1px solid rgba(232,185,121,.22);border-radius:12px}
+.event-card .event-meta span{font-size:12px}
+.event-registration{padding:8px 11px;border-radius:30px}
+.event-extra{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 8px}
+.event-extra span{font-size:10px;font-weight:700;letter-spacing:.04em;color:#6c3940;background:#f5e6d4;border:1px solid #ead3b4;border-radius:20px;padding:6px 9px}
+.register-now-btn{cursor:pointer}
+.register-now-btn.is-closed{cursor:not-allowed}
+
+/* INLINE REGISTRATION MODAL */
+.registration-overlay{position:fixed;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(24,5,10,.76);backdrop-filter:blur(7px)}
+.registration-overlay.show{display:flex}
+.registration-modal{position:relative;width:min(680px,100%);max-height:90vh;overflow:auto;padding:34px;background:linear-gradient(145deg,#fffdf8,#fff4e5);border:1px solid rgba(232,185,121,.8);border-radius:22px;box-shadow:0 28px 90px rgba(0,0,0,.38)}
+.registration-close{position:absolute;right:17px;top:13px;width:38px;height:38px;border:1px solid #ead8c2;border-radius:50%;background:#fff;color:var(--wine);font-size:27px;cursor:pointer}
+.registration-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--orange);margin-bottom:8px}
+.registration-modal h2{font:700 30px/1.2 'Playfair Display',serif;color:var(--wine);padding-right:30px}
+.registration-subtitle{font-size:13px;color:var(--muted);margin:8px 0 17px}
+.registration-event-summary{padding:13px 15px;margin-bottom:20px;border-radius:12px;background:#f6e8d6;color:#553037;font-size:12px;line-height:1.7}
+.registration-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.registration-field{min-width:0}
+.registration-field.full{grid-column:1/-1}
+.registration-field label{display:block;margin-bottom:6px;color:#4a242b;font-size:12px;font-weight:700}
+.registration-field input,.registration-field select,.registration-field textarea{width:100%;padding:12px 13px;border:1px solid #ddc9b6;border-radius:10px;background:#fffdfa;color:#32171a;font:13px 'Poppins',sans-serif;outline:none}
+.registration-field input:focus,.registration-field select:focus,.registration-field textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(228,90,24,.10)}
+.registration-field textarea{min-height:90px;resize:vertical}
+.registration-field small{display:block;color:#88777a;font-size:10px;margin-top:5px}
+.registration-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.registration-cancel,.registration-submit{border-radius:30px;padding:12px 18px;font:700 11px 'Poppins',sans-serif;letter-spacing:.04em;cursor:pointer}
+.registration-cancel{background:transparent;border:1px solid #cbb8aa;color:var(--wine)}
+.registration-submit{background:linear-gradient(110deg,var(--wine),var(--wine-light));border:1px solid var(--gold);color:var(--cream);box-shadow:0 7px 18px rgba(65,13,22,.18)}
+.registration-submit:disabled{opacity:.6;cursor:wait}
+.registration-message{min-height:20px;margin-top:13px;font-size:12px;color:#267448}
+.registration-message.error{color:#a12d2d}
+body.registration-open{overflow:hidden}
+@media(max-width:600px){
+ .registration-modal{padding:27px 18px 22px;border-radius:18px}
+ .registration-modal h2{font-size:25px}
+ .registration-fields{grid-template-columns:1fr}
+ .registration-field.full{grid-column:auto}
+ .registration-actions{flex-direction:column-reverse}
+ .registration-actions button{width:100%}
+ .event-card{min-height:0}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+
+    <div class="contain">
+        <img class="studlogo" src="./Student Logo .png" alt="TNAU Students Club Logo">
+        <div class="logo">TNAU Student's Club Coimbatore</div>
+    </div>
+
+    <button class="menu-toggle" id="menuToggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="navMenu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav id="navMenu">
+        <a href="index.html">&nbsp; Home</a>
+        <a href="index.html#about">About</a>
+        <a href="office-bearers.html">Office Bearers</a>
+        <a href="clubs.html">Clubs</a>
+        <a href="#club-events">Club Events</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="index.html#contact">Contact</a>
+    </nav>
+
+</header>
+
+
+<!-- PAGE BANNER -->
+
+<section class="page-banner">
+
+    
+
+    <h1>Games Club</h1>
+
+    <p>Building Team Spirit. Encouraging Sportsmanship. Celebrating Excellence.</p>
+
+</section>
+
+
+<!-- ABOUT US -->
+
+<section class="section about-section" id="about">
+
+    <div class="section-heading">
+        <span>GET TO KNOW US</span>
+        <h2>About Us</h2>
+        <div class="heading-line"></div>
+    </div>
+
+    <div class="about-container">
+
+        <div class="about-content">
+
+            <div class="small-title">ABOUT THE CLUB</div>
+
+            <h2>Building Team Spirit. Developing Champions. Celebrating Every Achievement.</h2>
+
+            <div id="gamesClubAboutText">
+                <p>
+                    The Games Club of TNAU Students Club provides a platform
+                    for students to participate in sports and games while
+                    developing physical fitness, discipline and a spirit
+                    of healthy competition. It encourages students to
+                    discover their sporting abilities and actively take
+                    part in recreational and competitive activities.
+                </p>
+
+                <p>
+                    The club promotes participation in a variety of indoor
+                    and outdoor games, encouraging teamwork, leadership,
+                    coordination and sportsmanship. Through sporting
+                    activities and competitions, students learn the value
+                    of dedication, fair play and mutual respect.
+                </p>
+
+                <p>
+                    Our aim is to create an energetic and inclusive sporting
+                    environment, nurture talented players and encourage
+                    every student to stay active, work as a team and strive
+                    for excellence both on and off the field.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- GAMES CLUB LOGO -->
+
+        <div class="club-logo-space">
+
+            <img
+                src="games.jpeg"
+                alt="Games Club Logo"
+                class="club-logo-img"
+                id="gamesClubLogo"
+            >
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PUBLISHED EVENTS FROM SUPABASE -->
+<section class="events-section" id="club-events">
+    <div class="section-heading">
+        <span>WHAT'S HAPPENING</span>
+        <h2>Games Club Events</h2>
+        <div class="heading-line"></div>
+    </div>
+    <div class="events-container">
+        <div class="events-grid" id="publishedEvents">
+            <div class="events-message">Loading Games Club events...</div>
+        </div>
+    </div>
+</section>
+
+
+<!-- CLUB MEMBERS: LIVE FROM THE SHARED OFFICE_BEARERS TABLE -->
+<section class="members-section" id="members">
+  <div class="section-heading">
+    <span>OUR TEAM</span>
+    <h2>Club Members</h2>
+    <div class="heading-line"></div>
+  </div>
+  <div class="members-container">
+    <div class="members-grid" id="clubMembersGrid">
+      <div class="events-message">Loading Games Club members...</div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- INLINE EVENT REGISTRATION MODAL -->
+<div class="registration-overlay" id="registrationOverlay" aria-hidden="true">
+  <section class="registration-modal" role="dialog" aria-modal="true" aria-labelledby="registrationModalTitle">
+    <button type="button" class="registration-close" id="registrationClose" aria-label="Close registration form">&times;</button>
+    <div class="registration-kicker">GAMES CLUB · EVENT REGISTRATION</div>
+    <h2 id="registrationModalTitle">Register for Event</h2>
+    <p class="registration-subtitle" id="registrationModalSubtitle">Complete the details below to register.</p>
+    <div class="registration-event-summary" id="registrationEventSummary"></div>
+    <form id="publicRegistrationForm">
+      <div id="registrationDynamicFields" class="registration-fields"></div>
+      <div class="registration-actions">
+        <button type="button" class="registration-cancel" id="registrationCancel">Cancel</button>
+        <button type="submit" class="registration-submit" id="registrationSubmit">SUBMIT REGISTRATION <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+      <p class="registration-message" id="registrationMessage" role="status"></p>
+    </form>
+  </section>
+</div>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <div class="social-links">
+
+        <a href="https://youtube.com/@studentsclubcoimbatore?si=mR8sIfZdPEkSWWnW"
+           target="_blank" rel="noopener noreferrer"
+           aria-label="YouTube">
+            <i class="fa-brands fa-youtube"></i>
+        </a>
+
+        <a href="https://www.instagram.com/tnau_students_club_coimbatore?lqvp=MTVyejN3NjlrYnY2aQ=="
+           target="_blank" rel="noopener noreferrer"
+           aria-label="Instagram">
+            <i class="fa-brands fa-instagram"></i>
+        </a>
+
+        <a href="#" aria-label="Facebook">
+            <i class="fa-brands fa-facebook-f"></i>
+        </a>
+
+        <a href="#" aria-label="X">
+            <i class="fa-brands fa-x-twitter"></i>
+        </a>
+
+        <a href="#" aria-label="LinkedIn">
+            <i class="fa-brands fa-linkedin-in"></i>
+        </a>
+
+    </div>
+
+    <div class="footer-inner">
+
+        <div class="footer-line"></div>
+
+        <p>TAMIL NADU AGRICULTURAL UNIVERSITY</p>
+
+        <div class="footer-line"></div>
+
+    </div>
+
+    <p style="margin-top:15px;font-size:10px;letter-spacing:1px;">
+        © 2026 TNAU Students Club
+    </p>
+
+</footer>
+
+
+<!-- MOBILE MENU SCRIPT -->
+
+<script>
+
+const menuToggle = document.getElementById("menuToggle");
+
+const navMenu = document.getElementById("navMenu");
+
+menuToggle.addEventListener("click", function () {
+
+    navMenu.classList.toggle("show");
+
+    menuToggle.classList.toggle("active");
+
+    const isExpanded = menuToggle.classList.contains("active");
+
+    menuToggle.setAttribute("aria-expanded", isExpanded);
+
+    menuToggle.setAttribute(
+        "aria-label",
+        isExpanded ? "Close navigation menu" : "Open navigation menu"
+    );
+
+});
+
+navMenu.querySelectorAll("a").forEach(function (link) {
+
+    link.addEventListener("click", function () {
+
+        navMenu.classList.remove("show");
+
+        menuToggle.classList.remove("active");
+
+        menuToggle.setAttribute("aria-expanded", "false");
+
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+
+    });
+
+});
+
+
+// SUPABASE: LOAD PUBLISHED GAMES CLUB EVENTS
+// This ID belongs to Games Club in the current Supabase project.
+const SUPABASE_URL = "https://qhnprftpirissxeyftwc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_iNYKkAQh3wmmt2r63-lm2g_rO5EDwIt";
+const GAMES_CLUB_ID = "6e3b506b-e1b1-4f2a-a348-f2eaf72d0cf1";
+
+// Load About the Club content and logo saved by the assigned Club Admin.
+// This public view exposes only the club profile fields needed by the website.
+async function loadGamesClubProfile() {
+    const aboutContainer = document.getElementById("gamesClubAboutText");
+    const logoElement = document.getElementById("gamesClubLogo");
+    if (!aboutContainer || !logoElement) return;
+
+    try {
+        const params = new URLSearchParams({
+            select: "id,name,about_content,logo_url",
+            id: "eq." + GAMES_CLUB_ID,
+            limit: "1"
+        });
+        const response = await fetch(
+            SUPABASE_URL + "/rest/v1/public_club_cards?" + params.toString(),
+            {
+                method: "GET",
+                cache: "no-store",
+                headers: {
+                    apikey: SUPABASE_PUBLISHABLE_KEY,
+                    Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY
+                }
+            }
+        );
+        if (!response.ok) throw new Error(await response.text());
+
+        const clubs = await response.json();
+        if (!clubs.length) {
+            console.warn("Games Club profile was not found in public_club_cards. Check that GAMES_CLUB_ID matches clubs.id.");
+            return;
+        }
+
+        const club = clubs[0];
+        if (typeof club.about_content === "string" && club.about_content.trim()) {
+            // The Club Admin editor can save formatted HTML. Render only a small,
+            // safe set of formatting tags and preserve text alignment from inline styles.
+            // This prevents the HTML source from appearing as literal text on the page.
+            const allowedTags = new Set(["P", "DIV", "BR", "STRONG", "B", "EM", "I", "U", "UL", "OL", "LI", "SPAN", "H3", "H4"]);
+            const allowedAlignments = new Set(["left", "center", "right", "justify", "start", "end"]);
+            let aboutHTML = club.about_content.trim();
+
+            // Some editors store HTML-escaped markup. Decode one layer before parsing.
+            if (!/<\/?(?:p|div|br|strong|b|em|i|u|ul|ol|li|span|h[34])(?:\s|>|\/)/i.test(aboutHTML) && /&lt;\/?(?:p|div|br|strong|b|em|i|u|ul|ol|li|span|h[34])/i.test(aboutHTML)) {
+                const decoder = document.createElement("textarea");
+                decoder.innerHTML = aboutHTML;
+                aboutHTML = decoder.value;
+            }
+
+            const parsed = new DOMParser().parseFromString(aboutHTML, "text/html");
+            const cleanNode = (sourceNode) => {
+                if (sourceNode.nodeType === Node.TEXT_NODE) return document.createTextNode(sourceNode.nodeValue || "");
+                if (sourceNode.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+
+                const tag = sourceNode.tagName.toUpperCase();
+                if (!allowedTags.has(tag)) {
+                    const fragment = document.createDocumentFragment();
+                    Array.from(sourceNode.childNodes).forEach(child => fragment.appendChild(cleanNode(child)));
+                    return fragment;
+                }
+
+                const clean = document.createElement(tag.toLowerCase());
+                const alignment = (sourceNode.style?.textAlign || sourceNode.getAttribute("align") || "").toLowerCase();
+                if (allowedAlignments.has(alignment)) clean.style.textAlign = alignment;
+                Array.from(sourceNode.childNodes).forEach(child => clean.appendChild(cleanNode(child)));
+                return clean;
+            };
+
+            aboutContainer.replaceChildren();
+            Array.from(parsed.body.childNodes).forEach(node => aboutContainer.appendChild(cleanNode(node)));
+            if (!aboutContainer.textContent.trim()) {
+                aboutContainer.textContent = club.about_content;
+            }
+        }
+
+        if (typeof club.logo_url === "string" && club.logo_url.trim()) {
+            logoElement.src = club.logo_url;
+            logoElement.onerror = function () {
+                this.onerror = null;
+                this.src = "games.jpeg";
+            };
+        }
+    } catch (error) {
+        console.error("Games Club profile could not be loaded:", error);
+        // Keep the original HTML About text and local logo as a fallback.
+    }
+}
+
+function escapeEventHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char];
+    });
+}
+
+function formatEventDate(dateValue) {
+    if (!dateValue) return "Date to be announced";
+    const date = new Date(dateValue + "T00:00:00");
+    if (Number.isNaN(date.getTime())) return escapeEventHTML(dateValue);
+    return date.toLocaleDateString("en-IN", {
+        day: "numeric", month: "long", year: "numeric"
+    });
+}
+
+
+let gamesClubMembersTimer = null;
+let gamesClubMembersLoading = false;
+
+async function loadGamesClubMembers() {
+  const box = document.getElementById("clubMembersGrid");
+  if (!box || gamesClubMembersLoading) return;
+  gamesClubMembersLoading = true;
+  try {
+    const params = new URLSearchParams({
+      select: "id,name,designation,department,photo_url,sort_order,club_name",
+      club_name: "eq.Games Club",
+      is_active: "eq.true",
+      order: "sort_order.asc,created_at.asc"
+    });
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/office_bearers?${params.toString()}`, {
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY
+      }
+    });
+    if (!response.ok) throw new Error(await response.text());
+    const people = await response.json();
+    if (!people.length) {
+      box.innerHTML = '<div class="events-message">No Games Club office bearers have been assigned yet. The Main Admin can assign existing office bearers to Games Club from the Office Bearers dashboard.</div>';
+      return;
+    }
+    box.innerHTML = people.map(p => `<article class="person"><div class="person-image"><img src="${escapeEventHTML(p.photo_url || 'https://placehold.co/240x240?text=Member')}" alt="${escapeEventHTML(p.name)}" loading="lazy"></div><h3>${escapeEventHTML(p.name)}</h3><div class="role">${escapeEventHTML(p.designation || '')}</div><div class="course">${escapeEventHTML(p.department || '')}</div></article>`).join('');
+  } catch (err) {
+    console.error('Club members could not be loaded:', err);
+    box.innerHTML = '<div class="events-message error">Unable to load club members. Check the public SELECT permission for the office_bearers table and the browser console for details.</div>';
+  } finally {
+    gamesClubMembersLoading = false;
+  }
+}
+
+function startGamesClubMembersAutoRefresh() {
+  if (gamesClubMembersTimer) clearInterval(gamesClubMembersTimer);
+  loadGamesClubMembers();
+  gamesClubMembersTimer = setInterval(() => {
+    if (!document.hidden) loadGamesClubMembers();
+  }, 5000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) loadGamesClubMembers();
+  });
+}
+
+function readPublicEventDetails(raw) {
+  const text = String(raw || "");
+  const theme = (text.match(/^Theme:\s*(.*)$/im) || [,""])[1].trim();
+  const participants = (text.match(/^Participants:\s*(.*)$/im) || [,""])[1].trim();
+  const description = text.split(/\r?\n/).filter(line => !/^Theme:\s*/i.test(line) && !/^Participants:\s*/i.test(line)).join("\n").trim();
+  return {theme, participants, description};
+}
+function prettyEventType(value) {
+  const v=String(value||"").replace(/_/g," ").trim();
+  return v ? v.replace(/\b\w/g,c=>c.toUpperCase()) : "Games Club Event";
+}
+function eventDeadlinePassed(event) {
+  return !!(event && event.registration_deadline && Date.now() >= new Date(event.registration_deadline).getTime());
+}
+function eventCanRegister(event) {
+  return !!event && event.registration_open !== false && !eventDeadlinePassed(event);
+}
+function formatCountdown(deadline) {
+  const remaining = new Date(deadline).getTime() - Date.now();
+  if (!Number.isFinite(remaining) || remaining <= 0) return "Registration Deadline Passed";
+  const total = Math.floor(remaining / 1000);
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  return `${days}d ${hours}h ${minutes}m ${seconds}s remaining`;
+}
+function refreshEventCountdowns() {
+  document.querySelectorAll("[data-event-deadline]").forEach(el => {
+    const deadline = el.dataset.eventDeadline;
+    const expired = Date.now() >= new Date(deadline).getTime();
+    el.classList.toggle("expired", expired);
+    el.innerHTML = `<strong>${expired ? "Registration status" : "Registration closes in"}</strong>${formatCountdown(deadline)}`;
+    if (expired) {
+      const card = el.closest(".event-card");
+      if (card) {
+        const status = card.querySelector(".event-registration");
+        const button = card.querySelector(".register-now-btn");
+        if (status) { status.textContent = "● Registration Deadline Passed"; status.className = "event-registration closed"; }
+        if (button) { button.disabled = true; button.classList.add("is-closed"); button.innerHTML = 'Deadline Passed <i class="fa-solid fa-lock"></i>'; }
+      }
+    }
+  });
+}
+function showRegistrationMessage(message, isError=false) {
+  const el=document.getElementById("registrationMessage");
+  el.textContent=message||"";
+  el.classList.toggle("error",!!isError);
+}
+function closeRegistrationModal() {
+  const overlay=document.getElementById("registrationOverlay");
+  overlay.classList.remove("show");
+  overlay.setAttribute("aria-hidden","true");
+  document.body.classList.remove("registration-open");
+  document.getElementById("publicRegistrationForm").reset();
+  document.getElementById("registrationDynamicFields").innerHTML="";
+  showRegistrationMessage("");
+  activeRegistrationEvent=null;
+}
+let activeRegistrationEvent=null;
+function renderPublicRegistrationFields(event) {
+  const fields=Array.isArray(event.registration_form)?event.registration_form:[];
+  const mode=event.registration_mode||"both";
+  let html="";
+  if(mode==="both"){
+    html+=`<div class="registration-field"><label for="publicRegistrationType">Registration Type *</label><select id="publicRegistrationType" name="registration_type" required><option value="individual">Individual</option><option value="team">Team</option></select></div>`;
+  } else {
+    html+=`<input type="hidden" id="publicRegistrationType" name="registration_type" value="${escapeEventHTML(mode)}">`;
+  }
+  html+=`<div class="registration-field"><label for="publicParticipantCount">Number of Participants *</label><input id="publicParticipantCount" name="participant_count" type="number" min="${mode==="team"?"2":"1"}" max="100" value="${mode==="team"?"2":"1"}" required></div>`;
+  if(!fields.length){
+    html+=`<div class="registration-field full"><p style="font-size:12px;color:#8b3434">This event does not have a registration form configured yet. Please contact the event organisers.</p></div>`;
+    document.getElementById("registrationDynamicFields").innerHTML=html;
+    document.getElementById("registrationSubmit").disabled=true;
+    return;
+  }
+  document.getElementById("registrationSubmit").disabled=false;
+  html+=fields.map((field,index)=>{
+    const key=String(field.key||("field_"+index)).replace(/[^a-zA-Z0-9_-]/g,"_");
+    const id="publicReg_"+key;
+    const label=escapeEventHTML(field.label||"Participant detail");
+    const required=field.required?'required':'';
+    const full=(field.type==="textarea"||field.type==="file")?'full':'';
+    let control="";
+    if(field.type==="dropdown"){
+      control=`<select id="${id}" name="${escapeEventHTML(key)}" ${required}><option value="">Select ${label}</option>${(field.options||[]).map(opt=>`<option value="${escapeEventHTML(opt)}">${escapeEventHTML(opt)}</option>`).join("")}</select>`;
+    } else if(field.type==="textarea"){
+      control=`<textarea id="${id}" name="${escapeEventHTML(key)}" placeholder="${label}" ${required}></textarea>`;
+    } else if(field.type==="file"){
+      control=`<input id="${id}" type="text" disabled placeholder="File upload is not enabled yet"><small>File uploads need a configured Supabase Storage bucket.</small>`;
+    } else {
+      const type=["text","number","email","tel","date"].includes(field.type)?field.type:"text";
+      control=`<input id="${id}" name="${escapeEventHTML(key)}" type="${type}" placeholder="${label}" ${required}>`;
+    }
+    return `<div class="registration-field ${full}"><label for="${id}">${label}${field.required?' *':''}</label>${control}</div>`;
+  }).join("");
+  document.getElementById("registrationDynamicFields").innerHTML=html;
+  const typeSelect=document.getElementById("publicRegistrationType");
+  const countInput=document.getElementById("publicParticipantCount");
+  if(typeSelect && countInput) typeSelect.addEventListener("change",()=>{countInput.value=typeSelect.value==="individual"?"1":"2";countInput.min=typeSelect.value==="individual"?"1":"2";});
+}
+function openRegistrationModal(eventId) {
+  const event=window.gamesClubEvents?.find(item=>item.id===eventId);
+  if(!event)return;
+  if(!eventCanRegister(event)){return;}
+  activeRegistrationEvent=event;
+  document.getElementById("registrationModalTitle").textContent="Register for "+(event.event_name||"Event");
+  document.getElementById("registrationModalSubtitle").textContent="Fill in the event-specific details configured by the Games Club Admin.";
+  const details=readPublicEventDetails(event.rules);
+  document.getElementById("registrationEventSummary").innerHTML=
+    `<strong>${escapeEventHTML(event.event_name)}</strong><br>${formatEventDate(event.event_date)} · ${escapeEventHTML(event.venue||"Venue to be announced")}`+
+    (details.theme?`<br><strong>Theme:</strong> ${escapeEventHTML(details.theme)}`:"");
+  renderPublicRegistrationFields(event);
+  showRegistrationMessage("");
+  const overlay=document.getElementById("registrationOverlay");
+  overlay.classList.add("show");
+  overlay.setAttribute("aria-hidden","false");
+  document.body.classList.add("registration-open");
+}
+async function submitPublicRegistration(e) {
+  e.preventDefault();
+  const event=activeRegistrationEvent;
+  if(!event)return;
+  if(!eventCanRegister(event)){showRegistrationMessage(eventDeadlinePassed(event)?"The registration deadline has passed. New registrations are no longer accepted.":"Registration for this event is closed.",true);return;}
+  const form=document.getElementById("publicRegistrationForm");
+  if(!form.reportValidity())return;
+  const formData=new FormData(form);
+  const custom={};
+  (Array.isArray(event.registration_form)?event.registration_form:[]).forEach((field,index)=>{
+    const key=String(field.key||("field_"+index));
+    const value=formData.get(key);
+    if(value!==null && String(value).trim()!=="") custom[key]=String(value).trim();
+  });
+  const getByLabel=(...labels)=>{
+    const target=(event.registration_form||[]).find(f=>labels.includes(String(f.label||"").trim().toLowerCase()));
+    return target ? (custom[target.key]||"") : "";
+  };
+  const payload={
+    event_id:event.id,
+    participant_name:getByLabel("participant name","name","student name","team leader name") || Object.values(custom).find(value=>String(value||"").trim()) || "Participant",
+    college_id:getByLabel("college id","roll number","registration number"),
+    phone:getByLabel("phone","phone number","mobile","mobile number"),
+    email:getByLabel("email","email address"),
+    team_name:getByLabel("team name"),
+    registration_type:formData.get("registration_type")||event.registration_mode||"individual",
+    participant_count:Number(formData.get("participant_count")||1),
+    custom_data:custom,
+    status:"pending"
+  };
+  const submit=document.getElementById("registrationSubmit");
+  submit.disabled=true;submit.textContent="SUBMITTING...";
+  showRegistrationMessage("Submitting your registration...");
+  try{
+    const response=await fetch(SUPABASE_URL+"/rest/v1/registrations",{
+      method:"POST",
+      headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify(payload)
+    });
+    if(!response.ok){
+      const detail=await response.text();
+      throw new Error(detail||("Supabase returned "+response.status));
+    }
+    showRegistrationMessage("Registration submitted successfully. The event organisers can now view it in their dashboard.");
+    form.reset();
+    submit.textContent="SUBMITTED";
+    setTimeout(closeRegistrationModal,2200);
+  }catch(err){
+    console.error("Registration submission failed:",err);
+    showRegistrationMessage("Could not submit registration: "+err.message,true);
+    submit.disabled=false;submit.innerHTML='SUBMIT REGISTRATION <i class="fa-solid fa-arrow-right"></i>';
+  }
+}
+async function loadPublishedGamesEvents() {
+  const container = document.getElementById("publishedEvents");
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/events?select=id,event_name,event_date,event_time,venue,rules,event_type,registration_open,registration_deadline,registration_form,registration_mode&club_id=eq." +
+      GAMES_CLUB_ID + "&event_category=eq.normal&is_published=eq.true&order=event_date.asc.nullslast",
+      {headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+SUPABASE_PUBLISHABLE_KEY}}
+    );
+    if(!response.ok) throw new Error("Supabase returned "+response.status+": "+await response.text());
+    const events=await response.json();
+    window.gamesClubEvents=events;
+    if(!events.length){
+      container.innerHTML='<div class="events-message">There are no published Games Club events at the moment. Please check again soon.</div>';
+      return;
+    }
+    container.innerHTML=events.map(event=>{
+      const timeText=event.event_time?new Date("1970-01-01T"+event.event_time).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"Time to be announced";
+      const registrationOpen=eventCanRegister(event);
+      const deadlineMarkup=event.registration_deadline?`<div class="event-countdown ${eventDeadlinePassed(event)?"expired":""}" data-event-deadline="${escapeEventHTML(event.registration_deadline)}"><strong>${eventDeadlinePassed(event)?"Registration status":"Registration closes in"}</strong>${formatCountdown(event.registration_deadline)}</div>`:"";
+      const details=readPublicEventDetails(event.rules);
+      const eventDate=formatEventDate(event.event_date);
+      return `<article class="event-card">
+        <span class="event-type">${escapeEventHTML(prettyEventType(event.event_type))}</span>
+        <h3>${escapeEventHTML(event.event_name||"Untitled Event")}</h3>
+        <div class="event-extra">
+          ${details.theme?`<span><i class="fa-solid fa-sparkles"></i> ${escapeEventHTML(details.theme)}</span>`:""}
+          ${details.participants?`<span><i class="fa-solid fa-users"></i> ${escapeEventHTML(details.participants)}</span>`:""}
+        </div>
+        <div class="event-meta">
+          <span><i class="fa-regular fa-calendar"></i>${eventDate}</span>
+          <span><i class="fa-regular fa-clock"></i>${escapeEventHTML(timeText)}</span>
+          <span><i class="fa-solid fa-location-dot"></i>${escapeEventHTML(event.venue||"Venue to be announced")}</span>
+        </div>
+        ${details.description?`<p class="event-description">${escapeEventHTML(details.description)}</p>`:""}
+        ${deadlineMarkup}
+        <div class="event-card-bottom">
+          <span class="event-registration ${registrationOpen?"open":"closed"}">${eventDeadlinePassed(event)?"● Registration Deadline Passed":(registrationOpen?"● Registration Open":"● Registration Closed")}</span>
+          <button type="button" class="register-now-btn ${registrationOpen?"":"is-closed"}" data-register-event="${escapeEventHTML(event.id)}" ${registrationOpen?"":"disabled"}>${registrationOpen?"Register Now":(eventDeadlinePassed(event)?"Deadline Passed":"Registration Closed")} <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </article>`;
+    }).join("");
+    container.querySelectorAll("[data-register-event]").forEach(button=>{
+      button.addEventListener("click",()=>openRegistrationModal(button.dataset.registerEvent));
+    });
+    refreshEventCountdowns();
+    if (window.eventCountdownTimer) clearInterval(window.eventCountdownTimer);
+    window.eventCountdownTimer = setInterval(refreshEventCountdowns, 1000);
+    const requestedEventId = new URLSearchParams(window.location.search).get("event_id");
+    if (requestedEventId) {
+      const requestedEvent = events.find(item => item.id === requestedEventId);
+      if (requestedEvent && eventCanRegister(requestedEvent)) {
+        openRegistrationModal(requestedEventId);
+      } else {
+        const notice = document.createElement("div");
+        notice.className = "events-message";
+        notice.textContent = requestedEvent
+          ? (eventDeadlinePassed(requestedEvent) ? "Registration Deadline Passed — this event is no longer accepting registrations." : "Registration for this event is currently closed.")
+          : "This event registration link is unavailable. The event may have been unpublished or removed.";
+        container.prepend(notice);
+      }
+    }
+  }catch(error){
+    console.error("Games Club events could not be loaded:",error);
+    container.innerHTML='<div class="events-message error">Unable to load events right now. Please try again later.</div>';
+  }
+}
+
+document.getElementById("registrationClose").addEventListener("click",closeRegistrationModal);
+document.getElementById("registrationCancel").addEventListener("click",closeRegistrationModal);
+document.getElementById("registrationOverlay").addEventListener("click",e=>{if(e.target.id==="registrationOverlay")closeRegistrationModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRegistrationModal();});
+document.getElementById("publicRegistrationForm").addEventListener("submit",submitPublicRegistration);
+
+loadGamesClubProfile();
+loadPublishedGamesEvents();
+startGamesClubMembersAutoRefresh();
+
+</script>
+
+</body>
+</html>

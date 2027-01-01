@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Office Bearers | TNAU Students Club</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700;800&amp;family=Oswald:wght@300;400;500;600;700&amp;family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+<style>
+
+/* GLOBAL THEME */
+
+:root {
+    --wine: #410d16;
+    --wine-dark: #27070d;
+    --wine-light: #681b25;
+    --wine-soft: #762b32;
+    --cream: #fff0dc;
+    --cream-light: #fff8ed;
+    --paper: #fffaf2;
+    --gold: #e8b979;
+    --orange: #e45a18;
+    --orange-dark: #c94310;
+    --ink: #32171a;
+    --muted: #79666a;
+    --shadow: 0 12px 30px rgba(50, 15, 20, .12);
+}
+
+/* GLOBAL RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 120px;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--cream-light);
+    color: var(--ink);
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    font: inherit;
+}
+
+/* HEADER - SAME AS HOMEPAGE */
+
+header {
+    position: relative;
+    z-index: 1000;
+    width: 100%;
+    min-height: 104px;
+    padding: 10px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    background: linear-gradient(110deg, #26070d, #430d17 55%, #2d080e);
+    border-bottom: 1px solid rgba(232,185,121,.5);
+    box-shadow: 0 8px 25px rgba(0,0,0,.25);
+}
+
+/* HEADER LOGO */
+
+.contain {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-width: 0;
+}
+
+.studlogo {
+    width: 78px;
+    height: 78px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,.25));
+}
+
+.logo {
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .3px;
+}
+
+.logo::after {
+    content: "Tamil Nadu Agricultural University";
+    display: block;
+    margin-top: 5px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(255,255,255,.8);
+    letter-spacing: .3px;
+}
+
+/* DESKTOP NAVIGATION */
+
+header nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+}
+
+nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 17px;
+    color: rgba(255,255,255,.92);
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 30px;
+    white-space: nowrap;
+    transition: .3s ease;
+}
+
+nav a:hover,
+nav a.active {
+    color: white;
+    background: linear-gradient(120deg, rgba(226,86,23,.35), rgba(232,185,121,.12));
+    border: 1px solid rgba(232,185,121,.7);
+    box-shadow: 0 0 16px rgba(226,86,23,.18);
+}
+
+/* MOBILE MENU */
+
+.menu-toggle {
+    display: none;
+    width: 45px;
+    height: 45px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(232,185,121,.4);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.menu-toggle span {
+    width: 23px;
+    height: 2px;
+    background: white;
+    border-radius: 5px;
+    transition: .3s ease;
+}
+
+.menu-toggle.active span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+}
+
+.menu-toggle.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-toggle.active span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+}
+
+/* PAGE BANNER */
+
+.page-banner {
+    position: relative;
+    min-height: 270px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 65px 20px;
+    overflow: hidden;
+    isolation: isolate;
+
+    background:
+        radial-gradient(circle at 80% 20%, rgba(232,185,121,.16), transparent 30%),
+        linear-gradient(110deg, #27070d, #4a101b 55%, #310a12);
+    border-bottom: 3px solid var(--gold);
+}
+
+.page-banner::before {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 150%;
+    top: -20%;
+    left: 75%;
+    transform: rotate(35deg);
+    background: rgba(190,65,65,.12);
+    border-left: 1px solid rgba(232,185,121,.2);
+    border-right: 1px solid rgba(232,185,121,.15);
+    z-index: -1;
+}
+
+.page-banner-content {
+    position: relative;
+    z-index: 2;
+}
+
+.page-banner .eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+}
+
+.page-banner h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--cream);
+    font-size: clamp(36px, 5vw, 55px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.page-banner p {
+    color: rgba(255,255,255,.8);
+    font-size: 14px;
+    letter-spacing: .5px;
+}
+
+/* MAIN CONTENT */
+
+main {
+    width: min(90%, 1350px);
+    margin: 0 auto;
+    padding: 65px 0 85px;
+}
+
+/* SECTION INTRODUCTION */
+
+.section-intro {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.section-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    color: #a53c21;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.section-label::before,
+.section-label::after {
+    content: "";
+    width: 45px;
+    height: 1px;
+    background: var(--gold);
+}
+
+.section-intro h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(27px, 3vw, 38px);
+    font-weight: 700;
+    color: var(--wine);
+    line-height: 1.3;
+    margin-bottom: 12px;
+}
+
+.section-intro p {
+    max-width: 650px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* LEADERSHIP GRID */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 25px;
+    align-items: stretch;
+}
+
+/* PERSON CARD */
+
+.person {
+    position: relative;
+    min-width: 0;
+    padding: 30px 18px 27px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+
+    background: linear-gradient(145deg, #fffdf8, #fff8ed);
+    border: 1px solid rgba(65,13,22,.1);
+    border-radius: 16px;
+    box-shadow: 0 8px 22px rgba(50,15,20,.07);
+    overflow: hidden;
+    transition: .35s ease;
+}
+
+.person::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--wine), var(--gold), var(--orange));
+}
+
+.person:hover {
+    transform: translateY(-7px);
+    border-color: rgba(232,185,121,.8);
+    box-shadow: 0 16px 35px rgba(50,15,20,.13);
+}
+
+/* PERSON IMAGE */
+
+.person img {
+    position: relative;
+    width: 125px;
+    height: 125px;
+    flex-shrink: 0;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+    padding: 4px;
+    margin-bottom: 18px;
+    background: white;
+    border: 2px solid var(--gold);
+    box-shadow: 0 5px 16px rgba(50,15,20,.12);
+    transition: .35s ease;
+}
+
+.person:hover img {
+    border-color: var(--orange);
+    transform: scale(1.04);
+}
+
+/* PERSON NAME */
+
+.person h3 {
+    width: 100%;
+    color: var(--wine);
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 9px;
+    overflow-wrap: anywhere;
+}
+
+/* PERSON ROLE */
+
+.person .role {
+    display: inline-block;
+    max-width: 100%;
+    padding: 6px 13px;
+    margin-bottom: 10px;
+    color: #9b3d1c;
+    background: rgba(228,90,24,.09);
+    border: 1px solid rgba(228,90,24,.17);
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+/* PERSON COURSE / DESIGNATION */
+
+.person p:not(.role) {
+    color: #79666a;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* FOOTER - SAME AS HOMEPAGE */
+
+footer {
+    position: relative;
+    padding: 30px 6%;
+    background: linear-gradient(110deg, #28070d, #4a101b, #2a070d);
+    color: rgba(255,245,230,.85);
+    border-top: 3px solid var(--orange);
+    text-align: center;
+    overflow: hidden;
+}
+
+.footer-inner {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+}
+
+.footer-line {
+    height: 1px;
+    flex: 1;
+    max-width: 230px;
+    background: var(--gold);
+}
+
+footer p {
+    font-size: 11px;
+    letter-spacing: 4px;
+    font-weight: 500;
+}
+
+.social-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin-bottom: 22px;
+}
+
+.social-links a {
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+    transition: .3s ease;
+}
+
+.social-links a:hover {
+    color: var(--gold);
+    transform: translateY(-3px);
+}
+
+:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 4px;
+}
+
+/* LARGE TABLETS */
+
+@media (max-width: 1100px) {
+
+    header {
+        padding: 10px 4%;
+    }
+
+    .studlogo {
+        width: 65px;
+        height: 65px;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    nav a {
+        padding: 10px 11px;
+        font-size: 12px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    main {
+        width: 92%;
+    }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    header {
+        min-height: 80px;
+        padding: 8px 5%;
+        gap: 12px;
+    }
+
+    .contain {
+        gap: 11px;
+    }
+
+    .studlogo {
+        width: 58px;
+        height: 58px;
+    }
+
+    .logo {
+        font-size: 16px;
+    }
+
+    .logo::after {
+        font-size: 9px;
+    }
+
+    .menu-toggle {
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    header nav {
+        position: absolute;
+        top: calc(100% + 1px);
+        right: 4%;
+        width: min(290px, 92vw);
+        padding: 12px;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        background: #310a12;
+        border: 1px solid rgba(232,185,121,.4);
+        border-radius: 13px;
+        box-shadow: 0 15px 35px rgba(0,0,0,.3);
+    }
+
+    header nav.show {
+        display: flex;
+        animation: menuReveal .25s ease;
+    }
+
+    nav a {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 12px 15px;
+        font-size: 13px;
+    }
+
+    @keyframes menuReveal {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .page-banner {
+        min-height: 225px;
+        padding: 50px 20px;
+    }
+
+    .page-banner h1 {
+        font-size: 35px;
+    }
+
+    .page-banner p {
+        font-size: 12px;
+    }
+
+    main {
+        width: 90%;
+        padding: 45px 0 60px;
+    }
+
+    .section-intro {
+        margin-bottom: 32px;
+    }
+
+    .section-intro h2 {
+        font-size: 27px;
+    }
+
+    .section-intro p {
+        font-size: 12px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .person {
+        padding: 23px 12px 22px;
+        border-radius: 13px;
+    }
+
+    .person img {
+        width: 105px;
+        height: 105px;
+        margin-bottom: 14px;
+    }
+
+    .person h3 {
+        font-size: 14px;
+    }
+
+    .person .role {
+        font-size: 10px;
+        padding: 5px 10px;
+    }
+
+    .person p:not(.role) {
+        font-size: 11px;
+    }
+
+    .footer-inner {
+        gap: 10px;
+    }
+
+    footer p {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+    .footer-line {
+        max-width: 60px;
+    }
+
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 400px) {
+
+    .studlogo {
+        width: 49px;
+        height: 49px;
+    }
+
+    .logo {
+        font-size: 14px;
+    }
+
+    .page-banner {
+        min-height: 200px;
+    }
+
+    .page-banner h1 {
+        font-size: 30px;
+    }
+
+    .page-banner .eyebrow {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .grid {
+        gap: 11px;
+    }
+
+    .person {
+        padding: 19px 9px;
+    }
+
+    .person img {
+        width: 85px;
+        height: 85px;
+    }
+
+    .person h3 {
+        font-size: 12px;
+    }
+
+    .person .role {
+        font-size: 9px;
+        padding: 5px 8px;
+    }
+
+    .person p:not(.role) {
+        font-size: 10px;
+    }
+
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body>
+<!-- HEADER -->
+<header>
+<div class="contain">
+<img alt="TNAU Students Club Logo" class="studlogo" src="./Student Logo .png"/>
+<div class="logo">
+            TNAU Student's Club Coimbatore
+        </div>
+</div>
+<button aria-controls="navMenu" aria-expanded="false" aria-label="Open navigation menu" class="menu-toggle" id="menuToggle">
+<span></span>
+<span></span>
+<span></span>
+</button>
+<nav id="navMenu">
+<a href="index.html">  Home</a>
+<a href="index.html#about">About</a>
+<a class="active" href="office-bearers.html">Office Bearers</a>
+<a href="clubs.html">Clubs</a>
+<a href="events.html">Events</a>
+<a href="gallery.html">Gallery</a>
+<a href="index.html#contact">Contact</a>
+</nav>
+</header>
+<!-- PAGE BANNER -->
+<section class="page-banner">
+<div class="page-banner-content">
+<span class="eyebrow">
+            116th Students Club
+        </span>
+<h1>Office Bearers</h1>
+<p>
+            Meet the student leadership team
+        </p>
+</div>
+</section>
+<!-- OFFICE BEARERS -->
+<main>
+<div class="section-intro">
+<div class="section-label">
+            OUR LEADERSHIP
+        </div>
+<h2>Our Leadership Team</h2>
+<p>
+            Meet the dedicated faculty members and student representatives
+            who guide, lead and strengthen the activities of the TNAU Students Club.
+        </p>
+</div>
+<p id="officeBearersStatus" role="status" aria-live="polite" style="display:none;max-width:900px;margin:0 auto 18px;padding:12px 16px;border:1px solid rgba(228,90,24,.25);border-radius:10px;background:#fff8ed;color:#681b25;font-size:12px;text-align:center;"></p>
+<div class="grid" id="officeBearersGrid">
+<div class="person"><img alt="Patron" src="VC.png"/><h3>Dr.M.RAVEENDRAN</h3><p class="role">Patron</p><p>Acting Vice-Chancellor,TNAU</p></div>
+<div class="person"><img alt="President" src="Dean.png"/><h3>Dr.C.BABU</h3><p class="role">President</p><p>Dean (Agriculture)</p></div>
+<div class="person"><img alt="Vice President" src="https://placehold.co/200x200?text=Photo"/><h3>Dr.G.BALASUBRAMANIAN</h3><p class="role">Vice President</p><p>Dean (Student's Welfare)</p></div>
+<div class="person"><img alt="Vice President" src="https://placehold.co/200x200?text=Photo"/><h3>Dr.C.BABU</h3><p class="role">Vice President</p><p>Dean (SPGS)</p></div>
+<div class="person"><img alt="Vice President" src="https://placehold.co/200x200?text=Photo"/><h3>Dr.K.VENKATESAN</h3><p class="role">Vice President</p><p>Dean (Horticulture)</p></div>
+<div class="person"><img alt="Vice President" src="https://placehold.co/200x200?text=Photo"/><h3>Dr.P.RAJKUMAR</h3><p class="role">Vice President</p><p>Dean (Agrl. Engineering)</p></div>
+<div class="person"><img alt="Staff Advisors" src="https://placehold.co/200x200?text=Staff Advisor"/><h3>Dr.R.SURESH</h3><p class="role">Staff Advisor</p><p>Associate Professor (PBG)</p></div>
+<div class="person"><img alt="Staff Advisors" src="https://placehold.co/200x200?text=Staff Advisor"/><h3>Dr.V.A.SATHIYAMURTHY</h3><p class="role">Staff Advisor</p><p>Professor(Horti)</p></div>
+<div class="person"><img alt="Staff Advisors" src="https://placehold.co/200x200?text=Staff Advisor"/><h3>Dr.P.SUBRAMANIAN</h3><p class="role">Staff Advisor</p><p>Professor (REE)</p></div>
+<div class="person"><img alt="Joint Staff Advisors" src="https://placehold.co/200x200?text=Joint Staff Advisor"/><h3>Dr.M.JOHNSON</h3><p class="role">Joint Staff Advisor</p><p>Associate Professor (Pl. Patho)</p></div>
+<div class="person"><img alt="Joint Staff Advisors" src="ob2.png"/><h3>Dr.R.SUDHAGAR</h3><p class="role">Joint Staff Advisor</p><p>Professor (PBG)</p></div>
+<div class="person"><img alt="Joint Staff Advisors" src="https://placehold.co/200x200?text=Joint Staff Advisor"/><h3>Dr.G.SENTHIL KUMAR</h3><p class="role">Joint Staff Advisor</p><p>Associate Professor (Agronomy)</p></div>
+<div class="person"><img alt="Joint Staff Advisors" src="https://placehold.co/200x200?text=Joint Staff Advisor"/><h3>Dr.T.ELAIYABHARATHI</h3><p class="role">Joint Staff Advisor</p><p>Associate Professor (Ento)</p></div>
+<div class="person"><img alt="Joint Staff Advisors" src="https://placehold.co/200x200?text=Joint Staff Advisor"/><h3>Dr.S.KAVITHA</h3><p class="role">Joint Staff Advisor</p><p>Associate Professor (SST&amp;T)</p></div>
+<div class="person"><img alt="Joint Staff Advisors" src="https://placehold.co/200x200?text=Joint Staff Advisor"/><h3>Dr.M.JAYAKANTHAN</h3><p class="role">Joint Staff Advisor</p><p>Assisstant Professor (Bio-Info)</p></div>
+<div class="person"><img alt="Joint Staff Advisor" src="https://placehold.co/200x200?text=Joint Staff Advisor"/><h3>Dr.K.ARUNADEVI</h3><p class="role">Joint Staff Advisor</p><p>Assistant Professor (SWCE)</p></div>
+<div class="person"><img alt="Deputy Director of PED" src="PED.png"/><h3>Dr.J.P.DESIGA SRINIVASAN</h3><p class="role">Deputy Director of PED</p><p></p></div>
+<div class="person"><img alt="General Secretary" src="11.png"/><h3>R.KAMALESH</h3><p class="role">General Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="71.png"/><h3>J.PRATHEEP</h3><p class="role">Club Secretary</p><p>B.Tech Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="7.png"/><h3>J.MAHIMA</h3><p class="role">Joint Club Secretary</p><p>B.Sc.(Hons) Horticulture</p></div>
+<div class="person"><img alt="Treasurer" src="4.png"/><h3>C.K.HARSHAVARDINI</h3><p class="role">Joint Club Secretary</p><p>B.Sc.(Hons) Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>A.SHEIKLUCKMAAN</h3><p class="role">Joint Club Secretary</p><p>B.Tech Food Technology</p></div>
+<div class="person"><img alt="Treasurer" src="5.png"/><h3>V.G.PONKARTHIK</h3><p class="role">Joint Club Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="6.png"/><h3>K.KEERTHANA</h3><p class="role">Joint Club Secretary</p><p>B.Sc.(Hons) Horticulture - TM</p></div>
+<div class="person"><img alt="Treasurer" src="59.png"/><h3>V.PRABHAKARAN</h3><p class="role">Games Secretary</p><p>B.Tech Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="56.png"/><h3>M.VASANTHI</h3><p class="role">Games Secretary</p><p>B.Sc.(Hons) Horticulture - TM</p></div>
+<div class="person"><img alt="Treasurer" src="57.png"/><h3>K.T.MUTHAMIZH</h3><p class="role">Joint Games Secretary</p><p>B.Tech Food Technology</p></div>
+<div class="person"><img alt="Treasurer" src="58.png"/><h3>B.THAMARAI THENRAL</h3><p class="role">Joint Games Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="32.png"/><h3>T.JEYASURYA</h3><p class="role">PG Secretary</p><p>Floriculture and Landscaping</p></div>
+<div class="person"><img alt="Treasurer" src="43.png"/><h3>S.HARIHARAN</h3><p class="role">Planning Forum Secretary</p><p>B.Tech Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>P.DHIVYA BHARATHI</h3><p class="role">Planning Fourm Secretary</p><p>B.Sc.(Hons) ABM</p></div>
+<div class="person"><img alt="Treasurer" src="50.png"/><h3>S.DIVAKAR</h3><p class="role">Planning Forum Joint Secretary</p><p>B.Tech Food Technology</p></div>
+<div class="person"><img alt="Treasurer" src="51.png"/><h3>A.DHASBEEHAA</h3><p class="role">Planning Forum Joint Secretary</p><p>B.Tech Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="13.png"/><h3>M.VANARAJAN</h3><p class="role">Tamil Illakia Mandram Secretary</p><p>B.Sc.(Hons) Agriculture - TM</p></div>
+<div class="person"><img alt="Treasurer" src="26.png"/><h3>B.SANGEETHA</h3><p class="role">Tamil Illakia Mandram Secretary</p><p>B.Sc.(Hons) Horticulture</p></div>
+<div class="person"><img alt="Treasurer" src="25.png"/><h3>P.LAKSHMANARAJ</h3><p class="role">Tamil Illakia Mandram Joint Secretary</p><p>B.Tech EEE</p></div>
+<div class="person"><img alt="Treasurer" src="27.png"/><h3>D.ARUNPANDI</h3><p class="role">Tamil Illakia Mandram Joint Secretary</p><p>B.Tech AIT</p></div>
+<div class="person"><img alt="Treasurer" src="14.png"/><h3>A.KAVIARASI</h3><p class="role">Tamil Illakia Mandram Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="3.png"/><h3>S.KAVIVARSHINI</h3><p class="role">Literary Secretary</p><p>B.Sc.(Hons) Horticulture</p></div>
+<div class="person"><img alt="Treasurer" src="2.png"/><h3>K.R.RITHIKAADHEVI</h3><p class="role">Literary Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="10.png"/><h3>S.DHARSHAN</h3><p class="role">Literary Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="9.png"/><h3>B.SHIVANI</h3><p class="role">Literary Joint Secretary</p><p>B.Tech Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="35.png"/><h3>S.SENTHAMIZHSELVI</h3><p class="role">Dramatics Secretary</p><p>B.Tech Bioinformatics</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>M.D.MEGAKAVI</h3><p class="role">Dramatics Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="24.png"/><h3>S.KIRAN</h3><p class="role">Dramatics Joint Secretary</p><p>B.Tech Agricultural Engineering</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>T.DHARSHANI DEVI</h3><p class="role">Dramatics Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="shakthi.png"/><h3>T.SHAKTHI</h3><p class="role">Orchestra Secretary</p><p>B.Sc.(Hons) ABM</p></div>
+<div class="person"><img alt="Treasurer" src="1.png"/><h3>P.THARAKESHWARAN</h3><p class="role">Orchestra Secretary</p><p>B.Tech Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="8.png"/><h3>R.D.AMIRTHAA VARSHINI</h3><p class="role">Orchestra Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>K.SRISTI REDDY</h3><p class="role">Orchestra Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="31.png"/><h3>A.PPADMAKUMAR</h3><p class="role">Photography Secretary</p><p>B.Tech Agricultural Engineering</p></div>
+<div class="person"><img alt="Treasurer" src="28.png"/><h3>R.GOWTHAMASIGAMANI</h3><p class="role">Photography Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="29.png"/><h3>J.THULASINATHAN</h3><p class="role">Photography Joint Secretary</p><p>B.Tech Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="30.png"/><h3>T.VAISHNAVI</h3><p class="role">Photography Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="69.png"/><h3>M.R.DHUVARAKA</h3><p class="role">Tatler Secretary</p><p>B.Tech EEE</p></div>
+<div class="person"><img alt="Treasurer" src="68.png"/><h3>K.K.AKHILESHNANTHA</h3><p class="role">Tatler Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="70.png"/><h3>A.MALARVIZHI</h3><p class="role">Tatler Secretary</p><p>B.Tech Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="49.png"/><h3>K.M.SENTHIL BALAJI</h3><p class="role">Tatler Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>M.ASHIFA SHIFANA</h3><p class="role">Tatler Joint Secretary</p><p>B.Tech Bioinformatics</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>YOGESH RAJINIKANTH</h3><p class="role">Tatler Joint Secretary</p><p>B.Sc.(Hons) ABM</p></div>
+<div class="person"><img alt="Treasurer" src="19.png"/><h3>S.SAMVIDA</h3><p class="role">Arts Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>V.ABHINANDHANA</h3><p class="role">Arts Secretary</p><p>B.Tech AIT</p></div>
+<div class="person"><img alt="Treasurer" src="18.png"/><h3>P.PRATHISH</h3><p class="role">Arts Joint Secretary</p><p>B.Tech EEE</p></div>
+<div class="person"><img alt="Treasurer" src="21.png"/><h3>K.ABIKSHA</h3><p class="role">Arts Joint Secretary</p><p>B.Sc.(Hons) ABM</p></div>
+<div class="person"><img alt="Treasurer" src="46.png"/><h3>K.MANIKANDAN</h3><p class="role">Technical Secretary</p><p>B.Sc.(Hons) ABM</p></div>
+<div class="person"><img alt="Treasurer" src="47.png"/><h3>G.PRADHAP</h3><p class="role">Technical Secretary</p><p>B.Tech Bioinformatics</p></div>
+<div class="person"><img alt="Treasurer" src="48.png"/><h3>M.MOHANAMANIKANDAN</h3><p class="role">Technical Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="45.png"/><h3>P.GNANARAJAN</h3><p class="role">Technical Joint Secretary</p><p>B.Tech AIT</p></div>
+<div class="person"><img alt="Treasurer" src="42.png"/><h3>R.S.ARUNRAJ</h3><p class="role">Technical Joint Secretary</p><p>B.Tech EEE</p></div>
+<div class="person"><img alt="Treasurer" src="44.png"/><h3>M.NITHISKUMAR</h3><p class="role">Technical Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="60.png"/><h3>M.GUNASEKARAN</h3><p class="role">Uthiram Secretary</p><p>B.Sc.(Hons) Agriculture - TM</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>P.SAKTHIVEL</h3><p class="role">Uthiram Secretary</p><p>B.Sc.(Hons) Horticulture</p></div>
+<div class="person"><img alt="Treasurer" src="63.png"/><h3>B.S.AMISHA</h3><p class="role">Uthiram Secretary</p><p> B.Sc.(Hons) Horticulture</p></div>
+<div class="person"><img alt="Treasurer" src="61.png"/><h3>S.KISHORE</h3><p class="role">Uthiram Joint Secretary</p><p>B.Sc.(Hons) ABM</p></div>
+<div class="person"><img alt="Treasurer" src="62.png"/><h3>M.DINESHNATHAN</h3><p class="role">Uthiram Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="64.png"/><h3>S.HARASHAVARTHINI</h3><p class="role">Uthiram Joint Secretary</p><p>B.Tech Agricultural Engineering</p></div>
+<div class="person"><img alt="Treasurer" src="41.png"/><h3>P.ROHINTH SHARMA</h3><p class="role">Compering Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="39.png"/><h3>ABSIYA FARZEEN</h3><p class="role">Compering Secretary</p><p>B.Sc.(Hons) Horticulture</p></div>
+<div class="person"><img alt="Treasurer" src="66.png"/><h3>S.SURENDAR</h3><p class="role">Compering Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="67.png"/><h3>G.SRI HARINI</h3><p class="role">Compering Joint Secretary</p><p>B.Tech Food Technology</p></div>
+<div class="person"><img alt="Treasurer" src="40.png"/><h3>S.VIVEKA</h3><p class="role">Compering Joint Secretary</p><p>B.Tech AIT</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>J.JAWHAR HUSSAIN</h3><p class="role">Social Serive League Secretary</p><p>B.Tech EEE</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>S.DURAIRAJ</h3><p class="role">Social Service League Joint Secrtary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>MADHUMITHAA</h3><p class="role">Socail Service League Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="65.png"/><h3>S.ARUMUGA DEEPAK</h3><p class="role">Anti-Drug Secretary</p><p>B.Sc.(Hons) ABM</p></div>
+<div class="person"><img alt="Treasurer" src="36.png"/><h3>V.MEIYARASAN</h3><p class="role">Anti-Drug Secrtary</p><p>B.Sc.(Hons) Horticulture</p></div>
+<div class="person"><img alt="Treasurer" src="37.png"/><h3>S.YUVARAJ</h3><p class="role">Anti-Drug Joint Secrtary</p><p>B.Sc.(Hons) Horticulture</p></div>
+<div class="person"><img alt="Treasurer" src="38.png"/><h3>M.S.SIMIKA</h3><p class="role">Anti-Drug Joint Secrtary</p><p>B.Tech Food Technology</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>T.KAVEENTHIRAN</h3><p class="role">MASU PG Secrtary</p><p>M.Sc.(Seed Scinece Technology)</p></div>
+<div class="person"><img alt="Treasurer" src="54.png"/><h3>E.EZHILVELAN</h3><p class="role">MASU Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="55.png"/><h3>R.JAYASREE</h3><p class="role">MASU Secretary</p><p>B.Tech Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="52.png"/><h3>M.KABILAN</h3><p class="role">MASU Joint Secretary</p><p>B.Tech Bioinformatics</p></div>
+<div class="person"><img alt="Treasurer" src="53.png"/><h3>D.MADHU SHRUTHI</h3><p class="role">MASU Joint Secretary</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>B.AJAI KUMAR</h3><p class="role">Blue House Captain</p><p>B.Tech AIT</p></div>
+<div class="person"><img alt="Treasurer" src="23.png"/><h3>PRATHIKSHA</h3><p class="role">Blue House Captain</p><p>B.Tech Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="12.png"/><h3>A.PUGAZHENDHI</h3><p class="role">Blue House Vice Captain</p><p>B.Sc.(Hons) ABM</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>S.MAGILA</h3><p class="role">Blue House Vice Captain</p><p>B.Tech Biotechonology</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>G.HEMANANDHAN</h3><p class="role">Green House Captain</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>S.RUBA VARSHNI</h3><p class="role">Green House Captain</p><p>B.Tech Agricultural Engineering</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>M.R.RAJESH</h3><p class="role">Green House Vice Captain</p><p>B.Sc.(Hons) ABM</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>REEMA AISHWARYAA</h3><p class="role">Green House Vice Captain</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="74.png"/><h3>S.MUKESH AANANTH</h3><p class="role">Orange House Captain</p><p>B.Sc.(Hons) ABM</p></div>
+<div class="person"><img alt="Treasurer" src="33.png"/><h3>M.AISVARYA</h3><p class="role">Orange House Captain</p><p>B.Tech EEE</p></div>
+<div class="person"><img alt="Treasurer" src="73.png"/><h3>B.NOWFAL AHAMED</h3><p class="role">Orange House Vice Captain</p><p>B.Tech Food Technology</p></div>
+<div class="person"><img alt="Treasurer" src="30.png"/><h3>S.YOGA DHARSHINI</h3><p class="role">Orange House Vice Captain</p><p>B.Tech EEE</p></div>
+<div class="person"><img alt="Treasurer" src="34.png"/><h3>S.K.TEJASHWINN</h3><p class="role">Pink House Captain</p><p>B.Sc.(Hons) Agriculture</p></div>
+<div class="person"><img alt="Treasurer" src="16.png"/><h3>RITHANYA CHANDIRAVEL</h3><p class="role">Pink House Captain</p><p>B.Tech Food Technology</p></div>
+<div class="person"><img alt="Treasurer" src="https://placehold.co/200x200?text=Photo"/><h3>S.GOKUL</h3><p class="role">Pink House Vice Captain</p><p>B.Sc.(Hons) ABM</p></div>
+<div class="person"><img alt="Treasurer" src="22.png"/><h3>R.NETHRA</h3><p class="role">Pink House Vice Captain</p><p>B.Sc.(Hons) Agriculture</p></div>
+</div><p aria-live="polite" id="officeBearersStatus" role="status" style="display:none; text-align:center; color:#79666a; font-size:12px; margin-top:20px;"></p>
+</main>
+<!-- FOOTER - SAME AS HOMEPAGE -->
+<footer>
+<div class="social-links">
+<a aria-label="YouTube" href="https://youtube.com/@studentsclubcoimbatore?si=mR8sIfZdPEkSWWnW" rel="noopener noreferrer" target="_blank">▶</a>
+<a aria-label="Instagram" href="https://www.instagram.com/tnau_students_club_coimbatore?lqvp=MTVyejN3NjlrYnY2aQ==" rel="noopener noreferrer" target="_blank">◎</a>
+<a aria-label="Facebook" href="#">f</a>
+<a aria-label="X" href="#">𝕏</a>
+<a aria-label="LinkedIn" href="#">in</a>
+</div>
+<div class="footer-inner">
+<div class="footer-line"></div>
+<p>
+            TAMIL NADU AGRICULTURAL UNIVERSITY
+        </p>
+<div class="footer-line"></div>
+</div>
+<p style="
+        margin-top:15px;
+        font-size:10px;
+        letter-spacing:1px;
+    ">
+        © 2026 TNAU Students Club
+    </p>
+</footer>
+<!-- JAVASCRIPT -->
+<script>
+
+/* HAMBURGER MENU */
+
+const menuToggle = document.getElementById("menuToggle");
+const navMenu = document.getElementById("navMenu");
+
+menuToggle.addEventListener("click", function() {
+
+    navMenu.classList.toggle("show");
+    menuToggle.classList.toggle("active");
+
+    const isOpen = navMenu.classList.contains("show");
+
+    menuToggle.setAttribute("aria-expanded", isOpen);
+
+    menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close navigation menu" : "Open navigation menu"
+    );
+
+});
+
+/* CLOSE MENU AFTER CLICKING A LINK */
+
+navMenu.querySelectorAll("a").forEach(link => {
+
+    link.addEventListener("click", function() {
+
+        navMenu.classList.remove("show");
+        menuToggle.classList.remove("active");
+
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+
+    });
+
+});
+
+/* CLOSE MENU WHEN CLICKING OUTSIDE */
+
+document.addEventListener("click", function(event) {
+
+    if (
+        !menuToggle.contains(event.target) &&
+        !navMenu.contains(event.target)
+    ) {
+
+        navMenu.classList.remove("show");
+        menuToggle.classList.remove("active");
+
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+
+    }
+
+});
+
+
+
+/* SUPABASE OFFICE BEARERS CONNECTION
+   The Main Admin dashboard is the source of truth. This page refreshes
+   automatically and keeps the original cards as a fallback if the database
+   is temporarily unavailable or has not yet been populated. */
+const SUPABASE_URL = "https://qhnprftpirissxeyftwc.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iNYKkAQh3wmmt2r63-lm2g_rO5EDwIt";
+const officeBearersSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+function officeBearerEscape(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[character]));
+}
+
+let officeBearerRefreshRunning = false;
+let officeBearerHasLoadedDatabase = false;
+
+async function loadOfficeBearersFromDatabase() {
+    const container = document.getElementById("officeBearersGrid");
+    const status = document.getElementById("officeBearersStatus");
+    if (!container || officeBearerRefreshRunning) return;
+    officeBearerRefreshRunning = true;
+
+    try {
+        const { data, error } = await officeBearersSupabase
+            .from("office_bearers")
+            .select("id, name, designation, department, photo_url, sort_order, created_at")
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true });
+
+        if (error) throw error;
+
+        if (!Array.isArray(data) || data.length === 0) {
+            if (officeBearerHasLoadedDatabase) {
+                container.innerHTML = '<div class="person" style="grid-column:1/-1"><h3>No office bearers published</h3><p>Please check back later.</p></div>';
+            }
+            if (status) {
+                status.textContent = "No active office bearers are currently published from the Main Admin dashboard.";
+                status.style.display = "block";
+            }
+            return;
+        }
+
+        container.innerHTML = data.map(person => {
+            const photo = officeBearerEscape(person.photo_url || "https://placehold.co/200x200?text=Photo");
+            const name = officeBearerEscape(person.name || "");
+            const designation = officeBearerEscape(person.designation || "");
+            const department = officeBearerEscape(person.department || "");
+            return `<div class="person">
+                <img src="${photo}" alt="${name}" loading="lazy" decoding="async"
+                     onerror="this.onerror=null;this.src='https://placehold.co/200x200?text=Photo';">
+                <h3>${name}</h3>
+                <p class="role">${designation}</p>
+                <p>${department}</p>
+            </div>`;
+        }).join("");
+
+        officeBearerHasLoadedDatabase = true;
+        if (status) status.style.display = "none";
+    } catch (error) {
+        console.error("Office Bearers live refresh failed:", error);
+        if (status) {
+            status.textContent = "Live office bearer updates could not be loaded: " + (error.message || error) + ". The original saved list is being shown. Check the office_bearers SELECT permission and RLS policy in Supabase.";
+            status.style.display = "block";
+        }
+    } finally {
+        officeBearerRefreshRunning = false;
+    }
+}
+
+// Initial load, automatic refresh, and realtime updates when enabled for the table.
+loadOfficeBearersFromDatabase();
+window.setInterval(loadOfficeBearersFromDatabase, 15000);
+officeBearersSupabase
+    .channel("public-office-bearers-live")
+    .on("postgres_changes", { event: "*", schema: "public", table: "office_bearers" }, loadOfficeBearersFromDatabase)
+    .subscribe(subscriptionStatus => {
+        if (subscriptionStatus === "SUBSCRIBED") loadOfficeBearersFromDatabase();
+    });
+</script>
+</body>
+</html>

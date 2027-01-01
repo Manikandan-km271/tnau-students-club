@@ -1,0 +1,3314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Club Admin Dashboard | TNAU Students' Club</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+:root {
+  --wine:#410d16; --dark:#27070d; --red:#681b25;
+  --cream:#fff0dc; --gold:#e8b979; --paper:#fffaf3;
+  --ink:#35151a; --muted:#806e69; --line:#eadbd0;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:#f5eee7; color:var(--ink); font-family:'DM Sans',sans-serif; }
+header {
+  background:linear-gradient(110deg,var(--dark),var(--wine));
+  color:white; padding:22px 5%; display:flex; align-items:center;
+  justify-content:space-between; gap:15px; flex-wrap:wrap;
+  border-bottom:3px solid var(--gold);
+}
+header h1 { font-family:'Playfair Display',serif; color:var(--gold); margin:0; font-size:25px; }
+header p { margin:5px 0 0; color:#e8d5c6; font-size:12px; }
+.logout { border:1px solid var(--gold); background:transparent; color:var(--gold); padding:10px 18px; border-radius:8px; font-weight:700; cursor:pointer; }
+.container { max-width:1250px; margin:30px auto; padding:0 20px; }
+.welcome { background:linear-gradient(120deg,var(--wine),var(--red)); color:white; padding:28px; border-radius:15px; box-shadow:0 12px 30px #410d1620; }
+.welcome h2 { font-family:'Playfair Display',serif; font-size:27px; color:var(--gold); margin:0 0 7px; }
+.welcome p { margin:0; color:#f4e4dc; }
+.tabs { display:flex; gap:9px; flex-wrap:wrap; margin:22px 0; }
+.tab { border:1px solid #d8c5b8; border-radius:8px; background:white; color:var(--wine); padding:11px 16px; font-weight:700; cursor:pointer; }
+.tab.active { background:var(--wine); color:var(--gold); border-color:var(--wine); }
+.panel { display:none; background:white; border:1px solid var(--line); border-radius:14px; padding:25px; box-shadow:0 8px 24px #35151a0a; }
+.panel.active { display:block; }
+#tatlerBookDetails[hidden], #tatlerBookNav[hidden] { display:none !important; }
+#tatlerBookNav:not([hidden]) { display:flex !important; }
+.panel h3 { font-family:'Playfair Display',serif; color:var(--wine); font-size:23px; margin:0 0 18px; }
+.form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+.field.full { grid-column:1/-1; }
+label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; }
+input,select,textarea { width:100%; padding:12px; border:1px solid #d9c8bd; border-radius:8px; background:#fffdfa; color:var(--ink); font:inherit; }
+textarea { min-height:85px; resize:vertical; }
+.primary { background:var(--wine); color:var(--gold); border:0; padding:12px 20px; border-radius:8px; font-weight:800; cursor:pointer; margin-top:15px; }
+.secondary { background:#f5e9df; color:var(--wine); border:1px solid #dfcabc; padding:8px 12px; border-radius:7px; font-weight:700; cursor:pointer; }
+.danger { background:#fff0f0; color:#9d2020; border:1px solid #e8baba; padding:8px 12px; border-radius:7px; font-weight:700; cursor:pointer; }
+.message { margin:12px 0; font-size:13px; color:#7a2630; white-space:pre-wrap; }
+.list { display:grid; gap:12px; margin-top:18px; }
+.item { border:1px solid var(--line); border-radius:10px; padding:16px; background:#fffdfa; }
+.item h4 { color:var(--wine); margin:0 0 8px; }
+.item p { margin:5px 0; font-size:13px; color:#66534d; white-space:pre-wrap; }
+.item-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:650px; }
+th,td { border-bottom:1px solid var(--line); padding:12px 10px; text-align:left; font-size:13px; vertical-align:top; }
+th { background:#f7eee7; color:var(--wine); }
+.empty { color:var(--muted); padding:18px 0; }
+.small-note { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.6; }
+.builder { margin-top:28px; border:1px solid #d9c5b7; background:#fffaf5; border-radius:13px; padding:20px; }
+.builder h3 { margin-bottom:8px; }
+.builder-field { background:white; border:1px solid var(--line); border-radius:9px; padding:14px; margin:12px 0; }
+.builder-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:10px; }
+.builder-grid .wide { grid-column:1/-1; }
+.field-actions { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; }
+.checkline { display:flex; align-items:center; gap:8px; font-size:13px; }
+.checkline input { width:auto; }
+.badge { display:inline-block; padding:4px 9px; border-radius:20px; font-size:11px; font-weight:800; background:#f4e6d9; color:var(--wine); margin:2px; }
+.status-open { background:#e5f5e9; color:#176333; }
+.status-closed { background:#fff0e0; color:#8a4a13; }
+.preview-box { border:1px dashed #c8ad99; background:white; padding:15px; border-radius:9px; margin-top:15px; }
+.preview-field { margin:12px 0; }
+.preview-field label { margin-bottom:5px; }
+.preview-field input,.preview-field select { background:#fffdfa; }
+.club-branding-preview { width:min(100%,360px); margin:18px auto 24px; padding:30px 22px 25px; display:flex; flex-direction:column; align-items:center; text-align:center; position:relative; overflow:hidden; border:1px solid rgba(126,52,54,.16); border-radius:17px; background:linear-gradient(145deg,#fffdf8,#fff3e5); box-shadow:0 8px 25px rgba(50,15,20,.09); }
+.club-branding-preview::before { content:""; position:absolute; top:0; left:0; width:100%; height:4px; background:linear-gradient(90deg,#410d16,#e8b979,#e45a18,#410d16); }
+.club-branding-preview .preview-logo-wrap { width:148px; height:148px; margin:0 auto 21px; padding:6px; border-radius:50%; background:linear-gradient(135deg,#410d16,#e8b979,#e45a18,#410d16); box-shadow:0 5px 18px rgba(65,13,22,.18),0 0 0 5px rgba(232,185,121,.12); }
+.club-branding-preview img { width:100%; height:100%; display:block; object-fit:cover; border-radius:50%; border:3px solid #fffaf2; background:white; }
+.club-branding-preview .preview-copy { width:100%; }
+.club-branding-preview h4 { margin:0 0 12px; color:#410d16; font-family:'Playfair Display',serif; font-size:21px; line-height:1.35; }
+.club-branding-preview .preview-divider { width:38px; height:2px; margin:0 auto 15px; border-radius:5px; background:linear-gradient(90deg,#e45a18,#e8b979); }
+.club-branding-preview p { min-height:70px; margin:0 0 18px; color:#79666a; font-size:13px; line-height:1.8; white-space:pre-wrap; }
+.club-branding-preview .preview-button { display:inline-flex; align-items:center; justify-content:center; padding:11px 24px; border:1px solid rgba(232,185,121,.65); border-radius:30px; background:linear-gradient(120deg,#410d16,#681b25); color:#fff0dc; font-size:12px; font-weight:700; letter-spacing:.4px; }
+.club-preview-note { color:var(--muted); text-align:center; font-size:12px; line-height:1.6; margin:-10px auto 18px; max-width:520px; }
+.participant-row { border:1px solid var(--line); border-radius:9px; padding:12px; margin:10px 0; background:#fffaf5; }
+.participant-row h5 { margin:0 0 10px; color:var(--wine); }
+.file-help { color:var(--muted); font-size:12px; line-height:1.6; margin-top:7px; }
+.about-editor-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px;border:1px solid #d9c8bd;border-bottom:0;border-radius:9px 9px 0 0;background:#f8eee6}
+.about-toolbar-label{font-size:12px;font-weight:800;color:var(--wine);margin-right:5px}
+.about-align-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #dfcabc;border-radius:7px;background:#fffdfa;color:var(--wine);font:700 12px 'DM Sans',sans-serif;cursor:pointer}
+.about-align-btn:hover,.about-align-btn:focus-visible{background:#410d16;color:#fff0dc;border-color:#410d16}
+.about-rich-editor{min-height:230px;max-height:520px;overflow:auto;padding:14px;border:1px solid #d9c8bd;border-radius:0 0 9px 9px;background:#fffdfa;color:var(--ink);font:inherit;line-height:1.75;outline:none;white-space:normal}
+.about-rich-editor:focus{border-color:#a66b51;box-shadow:0 0 0 3px #e8b97930}
+.about-rich-editor:empty::before{content:attr(data-placeholder);color:#9b8981;pointer-events:none}
+.about-rich-editor p{margin:0 0 12px}
+.about-rich-editor p:last-child{margin-bottom:0}
+body.dark-mode .about-editor-toolbar{background:#2a2027;border-color:#59434b}
+body.dark-mode .about-toolbar-label{color:#f0c98f}
+body.dark-mode .about-align-btn{background:#211a20;color:#f4d8b1;border-color:#59434b}
+body.dark-mode .about-align-btn:hover{background:#e8b979;color:#27070d}
+body.dark-mode .about-rich-editor{background:#171217;color:#f5eae5;border-color:#59434b}
+button:disabled { opacity:.55; cursor:not-allowed; }
+@media(max-width:700px) {
+  .container { padding:0 12px; margin:18px auto; }
+  .panel { padding:17px; }
+  .form-grid,.builder-grid { grid-template-columns:1fr; }
+  .field.full,.builder-grid .wide { grid-column:auto; }
+  header h1 { font-size:20px; }
+  .welcome h2 { font-size:23px; }
+}
+
+.event-share-tools{margin-top:14px;padding:14px;border:1px solid #ead8c4;border-radius:10px;background:#fff7ec;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.event-share-link{width:100%;font-size:12px;background:#fff;border:1px solid #dfcabc;border-radius:7px;padding:10px;color:#410d16}
+.event-share-actions{display:flex;gap:8px;flex-wrap:wrap}
+.event-qr-wrap{display:flex;align-items:center;gap:13px;margin-top:12px;flex-wrap:wrap}
+.event-qr-code{width:150px;height:150px;padding:8px;background:white;border:1px solid #ead8c4;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.event-qr-code img,.event-qr-code canvas{max-width:100%;height:auto}
+.event-share-note{font-size:11px;color:#806e69;line-height:1.5}
+@media(max-width:650px){.event-share-tools{grid-template-columns:1fr}.event-share-actions button{flex:1}}
+
+
+/* Main Admin dashboard shell adapted for Club Admin; existing panel/function styles remain. */
+.dashboard-layout {
+    max-width:none;margin:0;padding:0;min-height:calc(100vh - 76px);display:block;
+}
+.dashboard-sidebar {
+    position:fixed;left:0;top:76px;bottom:0;width:276px;z-index:1100;
+    display:flex;flex-direction:column;overflow:hidden;
+    background:linear-gradient(180deg,#27070d 0%,#410d16 65%,#27070d 100%);
+    border-right:1px solid #e8b97955;box-shadow:8px 0 24px #27070d18;
+    transition:width .24s ease,transform .24s ease;
+}
+.sidebar-heading { display:flex;align-items:center;gap:12px;padding:22px 18px 17px;border-bottom:1px solid #ffffff1c; }
+.sidebar-mark { width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:var(--gold);color:var(--dark);font-family:'Playfair Display',serif;font-weight:700;font-size:23px; }
+.sidebar-heading-text { display:flex;flex-direction:column;gap:3px;color:#fff8ed;white-space:nowrap; }
+.sidebar-heading-text strong {font-size:12px;letter-spacing:1.2px;}
+.sidebar-heading-text small {font-size:9px;letter-spacing:1.7px;color:#e8b979;}
+.dashboard-nav { display:flex;flex-direction:column;flex:1;gap:5px;margin:0;padding:14px 11px;overflow-y:auto;background:transparent;border:0;border-radius:0;box-shadow:none; }
+.nav-btn { width:100%;min-height:42px;display:flex;align-items:center;text-align:left;gap:11px;padding:10px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:#f8e8d9;font-size:13px;font-weight:600;white-space:nowrap;transition:background .16s ease,border-color .16s ease,color .16s ease; }
+.nav-btn:hover {background:#ffffff12;border-color:#e8b97944;color:#fff;}
+.nav-btn.active {background:linear-gradient(90deg,#e8b979,#dca65e);border-color:#e8b979;color:#27070d;box-shadow:0 4px 12px #00000020;}
+.sidebar-footer {padding:12px 11px 16px;border-top:1px solid #ffffff1c;display:flex;flex-direction:column;gap:9px;background:#21060b55;}
+.sidebar-action {width:100%;min-height:43px;display:flex;align-items:center;gap:11px;padding:10px 13px;border:1px solid #e8b97966;border-radius:8px;background:#ffffff0b;color:#fff0dc;font:600 13px 'DM Sans',sans-serif;text-align:left;cursor:pointer;}
+.sidebar-action:hover {background:#ffffff18;}
+.action-icon {width:18px;text-align:center;font-size:17px;color:var(--gold);}
+.sidebar-footer .logout {width:100%;min-height:43px;display:flex;align-items:center;justify-content:flex-start;gap:11px;padding:10px 13px;border:1px solid #e8b97966;border-radius:8px;background:#a51d2d;color:#fff;font:600 13px 'DM Sans',sans-serif;text-align:left;}
+.sidebar-footer .logout::before {content:'↪';font-size:17px;}
+.main-content {min-width:0;margin-left:276px;padding:26px clamp(16px,2.5vw,36px) 40px;transition:margin-left .24s ease;}
+.main-content > .welcome,.main-content > .stats,.main-content > .panel,.main-content > .dashboard-section {max-width:1500px;margin-left:auto;margin-right:auto;}
+.sidebar-backdrop {display:none;}
+body.sidebar-collapsed .dashboard-sidebar {width:76px;}
+body.sidebar-collapsed .main-content {margin-left:76px;}
+body.sidebar-collapsed .sidebar-heading {justify-content:center;padding-left:8px;padding-right:8px;}
+body.sidebar-collapsed .sidebar-heading-text,body.sidebar-collapsed .nav-btn {font-size:0;}
+body.sidebar-collapsed .nav-btn {justify-content:center;padding:10px 4px;}
+body.sidebar-collapsed .nav-btn::first-letter {font-size:15px;}
+body.sidebar-collapsed .sidebar-action {justify-content:center;font-size:0;padding:10px 4px;}
+body.sidebar-collapsed .sidebar-action .action-icon {font-size:18px;}
+body.sidebar-collapsed .sidebar-footer .logout {justify-content:center;font-size:0;padding:10px 4px;}
+body.sidebar-collapsed .sidebar-footer .logout::before {font-size:18px;}
+
+/* Night mode */
+body.dark-mode {
+    --page-bg:#151014;--surface:#211a20;--surface-soft:#2a2027;--line:#49343d;
+    --body-text:#f4e9e4;--subtle-text:#b9a6a4;--shadow:0 7px 24px #00000035;
+    background:var(--page-bg);color:var(--body-text);
+}
+body.dark-mode .main-content .panel,body.dark-mode .stat-card {background:var(--surface);color:var(--body-text);box-shadow:var(--shadow);}
+body.dark-mode .panel h2,body.dark-mode .stat-card h3 {color:#f0c98f;}
+body.dark-mode .panel p,body.dark-mode .section-description,body.dark-mode .note,body.dark-mode .stat-card p {color:var(--subtle-text);}
+body.dark-mode input,body.dark-mode select,body.dark-mode textarea {background:#171217;color:#f5eae5;border-color:#59434b;}
+body.dark-mode input::placeholder,body.dark-mode textarea::placeholder {color:#a99498;}
+body.dark-mode .secondary-btn {background:#3a2a30;color:#f4d8b1;border-color:#765b50;}
+body.dark-mode .table-wrap {border-color:#49343d;}
+body.dark-mode table {background:var(--surface);color:var(--body-text);}
+body.dark-mode th,body.dark-mode td {border-color:#49343d;}
+body.dark-mode tr:nth-child(even) {background:#2a2027;}
+body.dark-mode .message,body.dark-mode .empty {color:var(--subtle-text);}
+body.dark-mode .welcome {box-shadow:0 8px 25px #00000030;}
+
+@media(max-width:900px) {
+    .dashboard-sidebar {width:260px;transform:translateX(-102%);}
+    body.sidebar-open .dashboard-sidebar {transform:translateX(0);}
+    .main-content,body.sidebar-collapsed .main-content {margin-left:0;padding:18px 14px 30px;}
+    body.sidebar-collapsed .dashboard-sidebar {width:260px;}
+    body.sidebar-collapsed .sidebar-heading {justify-content:flex-start;padding:22px 18px 17px;}
+    body.sidebar-collapsed .sidebar-heading-text {display:flex;}
+    body.sidebar-collapsed .nav-btn {font-size:13px;justify-content:flex-start;padding:10px 13px;}
+    body.sidebar-collapsed .sidebar-action {font-size:13px;justify-content:flex-start;padding:10px 13px;}
+    body.sidebar-collapsed .sidebar-footer .logout {font-size:13px;justify-content:flex-start;padding:10px 13px;}
+    body.sidebar-open .sidebar-backdrop {display:block;position:fixed;inset:76px 0 0;background:#0009;border:0;z-index:1090;}
+    header {padding:12px 14px;}
+    .brand h2 {font-size:18px;}
+    .brand p {font-size:9px;}
+    .stats {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:480px) {
+    .stats {grid-template-columns:1fr 1fr;}
+    .stat-card {padding:15px;}
+    .stat-card h3 {font-size:23px;}
+}
+
+
+/* PUBLIC WEBSITE HEADER + FOOTER MATCH */
+.public-site-header {
+    position:relative; z-index:1200; width:100%; min-height:104px; padding:10px 4%;
+    display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap;
+    background:linear-gradient(110deg,#26070d,#430d17 55%,#2d080e);
+    border-bottom:1px solid rgba(232,185,121,.5); box-shadow:0 8px 25px rgba(0,0,0,.25);
+}
+.public-site-header .contain {display:flex;align-items:center;gap:17px;min-width:0;flex:0 1 auto;}
+.public-site-header .studlogo {width:78px;height:78px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25));}
+.public-site-header .logo {color:#fff;font-family:'Playfair Display',serif;font-size:23px;font-weight:700;line-height:1.2;letter-spacing:.3px;}
+.public-site-header .logo::after {content:'Tamil Nadu Agricultural University';display:block;margin-top:5px;font-family:'Poppins',sans-serif;font-size:11px;font-weight:400;color:rgba(255,255,255,.8);letter-spacing:.3px;}
+.public-site-header #publicNav {display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:1 1 500px;flex-wrap:wrap;}
+.public-site-header #publicNav a {display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;color:rgba(255,255,255,.92);font-size:12px;font-weight:500;border-radius:30px;white-space:nowrap;text-decoration:none;transition:.2s ease;}
+.public-site-header #publicNav a:hover,.public-site-header #publicNav a:first-child {color:#fff;background:linear-gradient(120deg,rgba(226,86,23,.35),rgba(232,185,121,.12));border:1px solid rgba(232,185,121,.7);}
+.public-site-header .sidebar-toggle {order:-1;width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(232,185,121,.65);border-radius:10px;background:rgba(255,255,255,.07);color:#e8b979;font-size:22px;cursor:pointer;display:grid;place-items:center;}
+.public-site-header .sidebar-toggle:hover {background:rgba(255,255,255,.16);}
+footer {position:relative;padding:30px 6%;background:linear-gradient(110deg,#28070d,#4a101b,#2a070d);color:rgba(255,245,230,.85);border-top:3px solid var(--orange);text-align:center;overflow:hidden;margin-left:0;}
+footer .footer-inner {width:100%;display:flex;align-items:center;justify-content:center;gap:25px;}
+footer .footer-line {height:1px;flex:1;max-width:230px;background:var(--gold);}
+footer p {font-size:11px;letter-spacing:4px;font-weight:500;}
+footer .social-links {display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:22px;}
+footer .social-links a {color:#fff;font-size:17px;font-weight:600;transition:.3s ease;text-decoration:none;}
+footer .social-links a:hover {color:var(--gold);transform:translateY(-3px);}
+/* Navigation is a single vertical list; scroll inside the sidebar to reach every section. */
+.dashboard-sidebar {top:104px;overflow:hidden;}
+.dashboard-nav {display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch;gap:6px!important;flex:1 1 auto;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e8b979 #30080f;padding:14px 11px!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;}
+.dashboard-nav::-webkit-scrollbar {width:7px;}
+.dashboard-nav::-webkit-scrollbar-track {background:#30080f;border-radius:10px;}
+.dashboard-nav::-webkit-scrollbar-thumb {background:#e8b979;border-radius:10px;}
+.dashboard-nav .nav-btn {display:flex!important;width:100%;flex:0 0 auto;min-height:42px;white-space:normal;text-align:left;justify-content:flex-start;}
+.sidebar-footer {flex:0 0 auto;}
+.dashboard-layout {min-height:calc(100vh - 104px);}
+@media(max-width:900px){
+ .public-site-header{gap:12px;padding:9px 4%;}
+ .public-site-header .studlogo{width:62px;height:62px;}
+ .public-site-header .logo{font-size:18px;}
+ .public-site-header #publicNav{flex-basis:100%;justify-content:center;gap:2px;}
+ .public-site-header #publicNav a{padding:8px 9px;font-size:11px;}
+ .dashboard-sidebar{top:104px;}
+}
+@media(max-width:600px){
+ .public-site-header{min-height:unset;justify-content:flex-start;}
+ .public-site-header .contain{flex:1;}
+ .public-site-header .studlogo{width:52px;height:52px;}
+ .public-site-header .logo{font-size:15px;}
+ .public-site-header .logo::after{font-size:9px;}
+ .public-site-header #publicNav{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;white-space:nowrap;padding-bottom:4px;}
+ .dashboard-sidebar{top:104px;}
+ footer{padding:25px 5%;}
+ footer .footer-inner{gap:10px;}
+ footer p{font-size:9px;letter-spacing:2px;}
+}
+
+
+.public-site-header{position:sticky;top:0;z-index:1400;height:104px;min-height:104px;max-height:104px;padding:8px 24px;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;background:linear-gradient(110deg,#27070d,#410d16);border-bottom:3px solid #e8b979;color:#fff;box-sizing:border-box}
+.public-site-header .sidebar-toggle{width:42px;height:42px;flex:0 0 42px;border:1px solid #e8b97999;border-radius:10px;background:#ffffff10;color:#e8b979;font-size:22px;cursor:pointer}
+.public-site-header .contain{display:flex;align-items:center;gap:15px;min-width:0;flex:1}
+.public-site-header .studlogo{width:68px;height:68px;object-fit:contain;flex:0 0 68px}
+.public-site-header .logo{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;line-height:1.2}
+.public-site-header .logo:after{content:'Tamil Nadu Agricultural University · Club Administration';display:block;margin-top:5px;font:11px 'DM Sans',sans-serif;color:#e8d5c6}
+.header-notifications{position:relative;flex:0 0 auto}
+.notification-bell{width:43px;height:43px;border:1px solid #e8b97999;border-radius:10px;background:#ffffff10;color:#ffe3b2;font-size:20px;cursor:pointer;position:relative}
+.notification-count{position:absolute;right:-6px;top:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#e45a18;color:white;font:700 11px/19px 'DM Sans';display:none}
+.notification-panel{display:none;position:absolute;right:0;top:52px;width:min(360px,calc(100vw - 24px));max-height:420px;overflow:auto;background:#fffaf3;color:#35151a;border:1px solid #e8b979;border-radius:12px;box-shadow:0 15px 35px #0004;padding:14px;z-index:1500}
+.notification-panel.open{display:block}.notification-panel h3{margin:0 0 10px;color:#410d16;font-size:16px}.notification-entry{padding:10px 8px;border-bottom:1px solid #eadbd0;font-size:12px;line-height:1.5}.notification-entry:last-child{border-bottom:0}.notification-entry strong{display:block;color:#410d16}.notification-entry small{color:#806e69}
+.dashboard-layout{max-width:none;margin:0;padding:0;min-height:calc(100vh - 104px);display:block}
+.dashboard-sidebar{position:fixed;left:0;top:104px;bottom:0;width:276px;z-index:1300;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,#27070d,#410d16 65%,#27070d);border-right:1px solid #e8b97955;box-shadow:8px 0 24px #27070d18;transition:width .24s ease,transform .24s ease}
+.sidebar-heading{display:flex;align-items:center;gap:12px;padding:18px 15px 15px;border-bottom:1px solid #ffffff1c;min-height:88px}.sidebar-club-logo{width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:50%;background:#fff;padding:3px;border:2px solid #e8b979}.sidebar-heading-text{display:flex;flex-direction:column;gap:3px;color:#fff8ed;min-width:0}.sidebar-heading-text strong{font-size:12px;letter-spacing:.7px;line-height:1.4}.sidebar-heading-text small{font-size:9px;letter-spacing:1.2px;color:#e8b979}
+.dashboard-nav{display:flex;flex-direction:column;flex:1;gap:5px;margin:0;padding:14px 11px;overflow-y:auto;min-height:0}.nav-btn{width:100%;min-height:42px;display:flex;align-items:center;text-align:left;gap:11px;padding:10px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:#f8e8d9;font-size:13px;font-weight:600;white-space:normal;cursor:pointer}.nav-btn:hover{background:#ffffff12;border-color:#e8b97944;color:#fff}.nav-btn.active{background:linear-gradient(90deg,#e8b979,#dca65e);border-color:#e8b979;color:#27070d}.sidebar-footer{padding:12px 11px 16px;border-top:1px solid #ffffff1c;display:flex;flex-direction:column;gap:9px;background:#21060b55}.sidebar-action{width:100%;min-height:42px;display:flex;align-items:center;gap:11px;padding:10px 13px;border:1px solid #e8b97966;border-radius:8px;background:#ffffff0b;color:#fff0dc;font:600 13px 'DM Sans';text-align:left;cursor:pointer}.sidebar-footer .logout{width:100%;min-height:42px;display:flex;align-items:center;justify-content:flex-start;padding:10px 13px;border:1px solid #e8b97966;border-radius:8px;background:#a51d2d;color:#fff;font:600 13px 'DM Sans';text-align:left;cursor:pointer}.sidebar-footer .logout:before{content:'↪';margin-right:10px;font-size:17px}
+.main-content{min-width:0;margin-left:276px;padding:26px clamp(16px,2.5vw,36px) 40px;transition:margin-left .24s ease}.main-content>.container{max-width:1250px;margin:0 auto;padding:0 10px}.sidebar-backdrop{display:none}
+body.sidebar-collapsed .dashboard-sidebar{width:76px}body.sidebar-collapsed .main-content{margin-left:76px}body.sidebar-collapsed .sidebar-heading{justify-content:center;padding-left:8px;padding-right:8px}body.sidebar-collapsed .sidebar-heading-text,body.sidebar-collapsed .nav-btn .nav-label,body.sidebar-collapsed .sidebar-action .action-label{display:none}body.sidebar-collapsed .nav-btn,body.sidebar-collapsed .sidebar-action,body.sidebar-collapsed .sidebar-footer .logout{justify-content:center;padding:10px 4px;font-size:0}body.sidebar-collapsed .sidebar-footer .logout:before{margin:0}
+body.dark-mode{background:#120d12!important;color:#fff7f2!important}body.dark-mode .container,body.dark-mode .panel{color:#fff7f2}body.dark-mode .panel{background:#211820;border-color:#624957}body.dark-mode .panel h3,body.dark-mode .item h4{color:#f5cf98}body.dark-mode .welcome{background:linear-gradient(115deg,#32101c,#571b2a 58%,#38202d);border:1px solid #a96c79;color:#fff7f2}body.dark-mode .welcome h2{color:#ffe0a8}body.dark-mode .welcome p,body.dark-mode .item p,body.dark-mode .small-note,body.dark-mode .file-help{color:#e0cfd5}body.dark-mode .item,body.dark-mode .builder,body.dark-mode .builder-field,body.dark-mode .participant-row,body.dark-mode .preview-box{background:#30232d;color:#fff7f2;border-color:#624957}body.dark-mode input,body.dark-mode select,body.dark-mode textarea{background:#171117;color:#fff;border-color:#806575;color-scheme:dark}body.dark-mode th{background:#49303f;color:#ffe0a8}body.dark-mode td{border-color:#624957;color:#fff7f2}body.dark-mode .secondary{background:#51404f;color:#ffe8c9;border-color:#b49aaa}body.dark-mode .club-branding-preview{background:#30232d;border-color:#806575}body.dark-mode .club-branding-preview h4{color:#ffe0a8}body.dark-mode .club-branding-preview p{color:#e0cfd5}
+@media(max-width:900px){.dashboard-sidebar{width:min(290px,88vw);transform:translateX(-105%);visibility:hidden;pointer-events:none}.main-content,body.sidebar-collapsed .main-content{margin-left:0;padding:18px 14px 30px}body.sidebar-open .dashboard-sidebar{transform:translateX(0);visibility:visible;pointer-events:auto}body.sidebar-collapsed .dashboard-sidebar{width:min(290px,88vw);transform:translateX(-105%);visibility:hidden;pointer-events:none}body.sidebar-open .sidebar-backdrop{display:block;position:fixed;inset:104px 0 0;background:#0009;border:0;z-index:1200}body.sidebar-collapsed .sidebar-heading{justify-content:flex-start}body.sidebar-collapsed .sidebar-heading-text{display:flex}body.sidebar-collapsed .nav-btn .nav-label,body.sidebar-collapsed .sidebar-action .action-label{display:inline}body.sidebar-collapsed .nav-btn,body.sidebar-collapsed .sidebar-action{font-size:13px;justify-content:flex-start;padding:10px 13px}}
+@media(max-width:600px){:root{--admin-header-height:88px}.public-site-header{height:88px;min-height:88px;max-height:88px;padding:7px 10px;gap:8px}.public-site-header .sidebar-toggle{width:38px;height:38px;flex-basis:38px}.public-site-header .studlogo{width:44px;height:44px;flex-basis:44px}.public-site-header .logo{font-size:12px}.public-site-header .logo:after{font-size:8px}.dashboard-sidebar{top:88px}body.sidebar-open .sidebar-backdrop{inset:88px 0 0}.notification-bell{width:38px;height:38px}.main-content{padding:14px 8px 28px}.main-content>.container{padding:0 4px}}
+
+/* Desktop sidebar: collapsed means fully hidden, not a narrow icon strip. */
+@media (min-width: 901px) {
+  body.sidebar-collapsed .dashboard-sidebar {
+    width: 276px !important;
+    transform: translateX(-100%) !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  body.sidebar-collapsed .main-content {
+    margin-left: 0 !important;
+  }
+}
+
+.file-category-choices{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}.file-category-choice,.file-all-formats{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fffaf5;font-size:12px}.file-category-choice input,.file-all-formats input{width:auto}.file-format-group{display:grid;gap:8px;margin:10px 0;padding:12px;border:1px dashed #c9aa9b;border-radius:9px}.file-format-group select{min-height:100px}.file-category-help{display:block;margin-top:7px;color:#806d70;font-size:11px;line-height:1.5}
+.preview-field small{display:block;margin-top:6px;color:#806d70;font-size:11px}
+.registration-file-link{display:inline-flex;align-items:center;gap:7px;color:#8a3b20;font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+</style>
+
+<style id="club-mobile-professional-presentation">
+/* Club Admin: presentation layer only; original features, DOM and handlers remain. */
+:root {
+  --admin-header-height:74px;
+  --ui-sidebar-width:276px;
+  --ui-page:#f7f0e7;
+  --ui-surface:#fffdf9;
+  --ui-soft:#f8eee2;
+  --ui-input:#fffdf9;
+  --ui-line:#ded0c1;
+  --ui-strong-line:#c9ad92;
+  --ui-text:#32151a;
+  --ui-muted:#69555b;
+  --ui-head:#410d16;
+  --ui-focus:#ae602c;
+  --ui-shadow:0 4px 18px rgba(65,13,22,.065);
+  --ui-hover:#f6e8db;
+  --ui-table-head:#f1e0cc;
+  --ui-good-bg:#e9f6ed; --ui-good:#20613b; --ui-good-border:#89bd9c;
+  --ui-bad-bg:#fcebee; --ui-bad:#98263a; --ui-bad-border:#df9aa6;
+  --ui-warning-bg:#fff1d7; --ui-warning:#805009; --ui-warning-border:#d6ac61;
+  --ui-info-bg:#e9f0fa; --ui-info:#315b85; --ui-info-border:#a4bedb;
+}
+body.dark-mode {
+  color-scheme:dark;
+  --ui-page:#161015;
+  --ui-surface:#251b23;
+  --ui-soft:#31242e;
+  --ui-input:#1b151b;
+  --ui-line:#57424f;
+  --ui-strong-line:#927481;
+  --ui-text:#f8edf0;
+  --ui-muted:#d1bdc7;
+  --ui-head:#f5d19f;
+  --ui-focus:#e8b979;
+  --ui-shadow:0 5px 22px rgba(0,0,0,.24);
+  --ui-hover:#392a36;
+  --ui-table-head:#49323e;
+  --ui-good-bg:#193c2b; --ui-good:#b6ebc4; --ui-good-border:#588b68;
+  --ui-bad-bg:#49252f; --ui-bad:#ffc2c9; --ui-bad-border:#b76777;
+  --ui-warning-bg:#47331c; --ui-warning:#ffdda1; --ui-warning-border:#b48a45;
+  --ui-info-bg:#26394f; --ui-info:#bcdcff; --ui-info-border:#6888af;
+  --page-bg:var(--ui-page)!important;
+  --surface:var(--ui-surface)!important;
+  --surface-soft:var(--ui-soft)!important;
+  --line:var(--ui-line)!important;
+  --body-text:var(--ui-text)!important;
+  --subtle-text:var(--ui-muted)!important;
+  background:var(--ui-page)!important;
+  color:var(--ui-text)!important;
+}
+body{background:var(--ui-page);color:var(--ui-text)}
+html{scroll-padding-top:calc(var(--admin-header-height) + 14px)}
+/* Fixed header and sidebar share the same height at every breakpoint. */
+body .public-site-header{
+  height:var(--admin-header-height)!important;
+  min-height:var(--admin-header-height)!important;
+  max-height:var(--admin-header-height)!important;
+  padding:8px 12px!important;gap:10px!important;
+  border-bottom:1px solid rgba(232,185,121,.55)!important;
+  box-shadow:0 3px 14px #27070d25!important;
+}
+body .public-site-header>.contain{flex:1 1 auto!important;min-width:0!important;gap:9px!important}
+body .public-site-header .studlogo{width:43px!important;height:43px!important;flex:0 0 43px!important}
+body .public-site-header .logo{
+  font-size:13px!important;line-height:1.25!important;white-space:normal!important;
+  overflow-wrap:anywhere;min-width:0;max-width:100%;
+}
+body .public-site-header .logo::after{font-size:9px!important;letter-spacing:.1px!important;line-height:1.3!important}
+body .public-site-header .sidebar-toggle,body .public-site-header .notification-bell{
+  display:grid;place-items:center;width:42px!important;height:42px!important;
+  flex:0 0 42px!important;min-width:42px!important;min-height:42px!important;
+  font-size:20px!important;padding:0!important;border-radius:10px!important;
+  border:1px solid #e8b97970!important;background:#ffffff0e!important;color:#fff4e7!important
+}
+body .public-site-header .sidebar-toggle:hover,body .public-site-header .notification-bell:hover{background:#ffffff24!important}
+body .public-site-header .header-notifications{flex:0 0 42px!important;width:42px!important;margin-right:0!important}
+body .public-site-header .notification-count{border-color:#410d16!important;color:#fff!important}
+body #dashboardSection.dashboard-layout{margin-top:0!important;min-height:calc(100dvh - var(--admin-header-height))!important}
+body #dashboardSidebar.dashboard-sidebar,body #sidebarBackdrop.sidebar-backdrop{top:var(--admin-header-height)!important}
+body #dashboardSidebar.dashboard-sidebar{height:auto!important;border-right:1px solid #e8b97940!important}
+body #dashboardSidebar .sidebar-heading{padding:13px 15px!important;min-height:64px!important;border-bottom:1px solid #e8b9792b}
+body #dashboardSidebar .sidebar-club-logo{width:42px!important;height:42px!important;flex-basis:42px!important}
+body #dashboardSidebar .dashboard-nav{padding:10px!important;gap:5px!important;min-height:0;overflow-y:auto}
+body #dashboardSidebar .nav-btn,body #dashboardSidebar .sidebar-footer :is(.sidebar-action,.logout){
+  min-height:40px!important;padding:9px 11px!important;font-size:13px!important;line-height:1.3!important;
+  border-radius:8px!important;white-space:normal!important;
+}
+body #dashboardSidebar .nav-btn{border:1px solid transparent!important;letter-spacing:.1px!important}
+body #dashboardSidebar .nav-btn:hover{background:#ffffff14!important;border-color:#e8b97950!important}
+body #dashboardSidebar .nav-btn.active{background:linear-gradient(100deg,#f4d5a4,#e8b979)!important;color:#32151a!important;border-color:#f7dfbc!important;box-shadow:0 2px 8px #0003}
+body #dashboardSidebar .sidebar-footer{padding:10px!important;gap:6px!important}
+
+/* Sticky header, existing full-hide sidebar behavior, and readable text. */
+body .public-site-header{position:sticky!important;top:0;z-index:1400;flex-wrap:nowrap!important}
+body .public-site-header .logo::after{content:"Tamil Nadu Agricultural University · Club Administration"}
+body #dashboardSidebar .sidebar-heading-text{white-space:normal;overflow-wrap:anywhere}
+body #dashboardSidebar .dashboard-nav{min-height:0;overflow-y:auto!important}
+body #dashboardSidebar .sidebar-footer{flex:0 0 auto}
+body #dashboardSidebar #tatlerBookNav[hidden]{display:none!important}
+body.sidebar-open #sidebarBackdrop.sidebar-backdrop{inset:var(--admin-header-height) 0 0!important}
+html{scroll-padding-top:calc(var(--admin-header-height) + 14px)}
+#dashboardSection .main-content{
+  color:var(--ui-text)!important;min-width:0!important;max-width:100%;
+  padding:14px 12px 28px!important;
+}
+#dashboardSection .main-content>.container{width:100%;max-width:1250px;min-width:0;margin:0 auto!important;padding:0!important}
+#dashboardSection .main-content :is(.panel,.form-grid,.field,.builder,.builder-field,.builder-grid,.item,.list,.preview-box,.participant-row,.table-wrap,.event-share-tools,.event-qr-wrap,.file-format-group,.file-builder-options){min-width:0;max-width:100%}
+#dashboardSection .main-content [hidden]{display:none!important}
+#dashboardSection .main-content .welcome{
+  padding:21px 18px!important;margin-bottom:15px!important;border-radius:13px!important;
+  background:linear-gradient(118deg,#27070d 0%,#410d16 60%,#681b25 100%)!important;
+  border:1px solid #e8b9797a!important;box-shadow:0 5px 20px #410d161e!important;
+}
+#dashboardSection .welcome h2{color:#f6d5a4!important;font-size:clamp(23px,4vw,34px)!important;line-height:1.25!important;margin:0 0 8px!important;overflow-wrap:anywhere}
+#dashboardSection .welcome p{color:#fff0dc!important;font-size:13px!important;line-height:1.6!important;overflow-wrap:anywhere}
+#dashboardSection .main-content .panel{
+  padding:16px 14px!important;border-radius:13px!important;
+  background:var(--ui-surface)!important;color:var(--ui-text)!important;
+  border:1px solid var(--ui-line)!important;box-shadow:var(--ui-shadow)!important;
+  overflow-wrap:anywhere;
+}
+#dashboardSection .main-content .panel :is(h3,h4,h5){color:var(--ui-head)!important;line-height:1.32!important;overflow-wrap:anywhere}
+#dashboardSection .main-content .panel h3{font-size:clamp(20px,3.5vw,25px)!important;margin:0 0 14px;font-weight:800}
+#dashboardSection .main-content .panel h4{font-size:clamp(16px,2.3vw,19px)!important}
+#dashboardSection .main-content .panel h5{font-size:14px!important}
+#dashboardSection .panel p{font-size:14px;line-height:1.6;color:var(--ui-text)}
+#dashboardSection .panel .item p{font-size:13px;line-height:1.55;color:var(--ui-text)!important}
+#dashboardSection .panel :is(.small-note,.file-help,.file-category-help,.event-share-note,.club-preview-note,small,.empty){color:var(--ui-muted)!important;font-size:12px!important;line-height:1.6!important;overflow-wrap:anywhere}
+#dashboardSection .panel .empty{padding:15px;border:1px dashed var(--ui-line);background:var(--ui-soft);border-radius:9px;text-align:center}
+#dashboardSection .panel :is(.item,.builder,.builder-field,.participant-row,.preview-box,.event-share-tools,.file-format-group){
+  background:var(--ui-soft)!important;color:var(--ui-text)!important;border:1px solid var(--ui-line)!important;
+  border-radius:11px!important;padding:14px!important;box-shadow:0 2px 8px #410d1608;
+}
+#dashboardSection .panel :is(.builder-field,.preview-box,.participant-row,.event-share-tools){background:var(--ui-surface)!important}
+#dashboardSection .panel .builder{margin-top:18px}
+#dashboardSection .panel .list{gap:12px!important;margin-top:14px!important}
+#dashboardSection .panel #eventList>.item{position:relative;overflow:hidden;padding-top:17px!important}
+#dashboardSection .panel #eventList>.item::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#681b25,#e8b979)}
+#dashboardSection .panel .item h4{margin:0 0 9px}
+#dashboardSection .panel .event-share-tools{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;align-items:start!important}
+#dashboardSection .panel .event-share-tools>*{min-width:0;max-width:100%}
+#dashboardSection .panel .event-qr-code{width:150px;height:150px;max-width:100%;flex:0 0 auto;background:#fff!important;padding:8px;border-radius:8px;border:1px solid var(--ui-line)}
+#dashboardSection .panel .event-qr-wrap{align-items:center;gap:11px}
+#dashboardSection .panel .event-share-note{flex:1 1 145px}
+#dashboardSection .panel .event-qr-code :is(img,canvas){max-width:100%;height:auto}
+#dashboardSection .panel .club-branding-preview{
+  max-width:100%;padding:25px 18px 20px!important;
+  background:linear-gradient(145deg,var(--ui-surface),var(--ui-soft))!important;border-color:var(--ui-line)!important;
+  box-shadow:var(--ui-shadow)!important;
+}
+#dashboardSection .panel .club-branding-preview p{color:var(--ui-muted)!important;min-height:0}
+#dashboardSection .panel .club-branding-preview .preview-logo-wrap{width:132px;height:132px;margin-bottom:17px}
+#dashboardSection .panel .preview-button{font-size:12px;padding:9px 16px;color:#fff0dc!important}
+#dashboardSection #clubprofile hr{border-color:var(--ui-line)!important}
+/* Compact form actions; retain original hidden/disabled/button semantics. */
+#dashboardSection .main-content .panel button{
+  min-height:38px!important;height:auto;min-width:0!important;width:auto;max-width:100%!important;
+  padding:7px 11px!important;line-height:1.3!important;font-size:12px!important;font-weight:700!important;
+  border-radius:8px!important;letter-spacing:.05px!important;white-space:normal!important;overflow-wrap:anywhere;
+  flex:0 1 auto;text-align:center;transition:background-color .17s,border-color .17s,box-shadow .17s,transform .17s,filter .17s;
+}
+#dashboardSection .panel .primary{background:linear-gradient(110deg,#410d16,#681b25)!important;color:#fff6eb!important;border:1px solid #8e3e46!important;box-shadow:0 2px 5px #410d1620;margin-top:12px}
+#dashboardSection .panel :is(.secondary,.about-align-btn){background:#faecd9!important;color:#410d16!important;border:1px solid #cfae8a!important}
+#dashboardSection .panel .danger{background:#fcebee!important;color:#98263a!important;border:1px solid #df9aa6!important}
+#dashboardSection .panel button:not(:disabled):hover{filter:brightness(1.06);box-shadow:0 3px 9px #410d1623}
+#dashboardSection .panel button:not(:disabled):active{transform:translateY(1px)}
+#dashboardSection .panel button:disabled{opacity:.62!important;cursor:not-allowed!important;box-shadow:none!important}
+#dashboardSection .panel :is(.item-actions,.field-actions,.event-share-actions,.button-row){display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important}
+#dashboardSection .panel :is(.item-actions,.field-actions,.event-share-actions,.button-row,[style*="display:flex"])>button{margin:0!important;flex:0 1 auto!important}
+#dashboardSection .panel :is(.form-grid,.builder-grid){grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+#dashboardSection .panel :is(.form-grid,.builder-grid) > *{min-width:0;max-width:100%}
+#dashboardSection .panel :is(label,.about-toolbar-label){font-size:13px!important;font-weight:700!important;line-height:1.45!important;color:var(--ui-text)!important;overflow-wrap:anywhere}
+#dashboardSection .panel label{margin-bottom:6px}
+#dashboardSection .panel :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea,.about-rich-editor){
+  width:100%;min-width:0;max-width:100%;min-height:42px;
+  padding:9px 11px!important;border:1px solid var(--ui-strong-line)!important;border-radius:8px;
+  background:var(--ui-input)!important;color:var(--ui-text)!important;font:500 16px/1.4 'DM Sans',sans-serif!important;
+  box-shadow:none;transition:border-color .15s,box-shadow .15s;
+}
+#dashboardSection .panel textarea{min-height:85px;resize:vertical}
+#dashboardSection .panel .about-rich-editor{min-height:230px;max-height:520px;border-radius:0 0 9px 9px!important;line-height:1.75!important;overflow-wrap:anywhere}
+#dashboardSection .panel .about-rich-editor :is(p,div,span,li,strong,b,em,i,u){color:var(--ui-text)!important;background-color:transparent!important}
+#dashboardSection .panel .about-rich-editor:empty::before,#dashboardSection .panel :is(input,textarea)::placeholder{color:var(--ui-muted)!important;opacity:1}
+#dashboardSection .panel :is(input,select,textarea,.about-rich-editor):focus{outline:none;border-color:var(--ui-focus)!important;box-shadow:0 0 0 3px #e8b97945!important}
+#dashboardSection :is(button,a):focus-visible,.public-site-header button:focus-visible{outline:2px solid var(--ui-focus)!important;outline-offset:2px!important}
+#dashboardSection .panel :is(input[type=checkbox],input[type=radio]){width:18px!important;height:18px!important;min-width:18px;flex:0 0 18px;accent-color:#8d3046!important;margin:0 5px 0 0;vertical-align:middle}
+#dashboardSection .panel input[type=file]{padding:6px!important;overflow:hidden;text-overflow:ellipsis}
+#dashboardSection .panel input::file-selector-button{border:1px solid var(--ui-strong-line);background:var(--ui-soft);color:var(--ui-head);font:700 12px 'DM Sans',sans-serif;padding:8px 10px;border-radius:6px;margin-right:8px;cursor:pointer}
+#dashboardSection .panel :is(option,optgroup){background:var(--ui-input)!important;color:var(--ui-text)!important}
+#dashboardSection .panel .about-editor-toolbar{background:var(--ui-soft)!important;border-color:var(--ui-strong-line)!important;padding:8px;gap:6px}
+#dashboardSection .panel .about-align-btn:hover,#dashboardSection .panel .about-align-btn:focus-visible{background:#410d16!important;color:#fff0dc!important;border-color:#410d16!important}
+#dashboardSection .panel .about-align-btn{min-height:34px!important;padding:6px 9px!important}
+/* File category labels and format multi-selects: retain the full builder grid,
+   required/multiple options, and all existing formats and limits. */
+#dashboardSection .panel :is(.file-category-choice,.file-all-formats){
+  background:var(--ui-soft)!important;border:1px solid var(--ui-line)!important;color:var(--ui-text)!important;
+  padding:7px 9px;border-radius:7px;min-height:35px;max-width:100%;flex-wrap:wrap;
+}
+#dashboardSection .panel .file-category-choice:has(input:checked),#dashboardSection .panel .file-all-formats:has(input:checked){border-color:var(--ui-focus)!important;background:var(--ui-hover)!important}
+#dashboardSection .panel .file-format-group{border-style:dashed!important}
+#dashboardSection .panel .file-format-group select{min-height:100px!important}
+#dashboardSection .panel #tatlerFieldsEditor>.item{grid-template-columns:minmax(0,1fr)!important}
+#dashboardSection .panel #tatlerDepartmentEditor>div{grid-template-columns:minmax(0,1fr) auto!important}
+#dashboardSection .panel #tatlerDepartmentEditor>div>input{min-width:0;max-width:100%}
+#dashboardSection .panel :is(.table-wrap,#tatlerSubmissionsTable,[style*="overflow-x:auto"]){
+  min-width:0;max-width:100%;width:100%;overflow-x:auto!important;
+  overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--ui-strong-line) var(--ui-soft);
+  -webkit-overflow-scrolling:touch;border:1px solid var(--ui-line);border-radius:9px
+}
+#dashboardSection .panel table{border-collapse:collapse!important;color:var(--ui-text)!important;font-size:12px!important;font-variant-numeric:tabular-nums}
+#dashboardSection .panel :is(th,td){font-size:12px!important;line-height:1.45!important;padding:9px 10px!important;border-bottom:1px solid var(--ui-line)!important;vertical-align:middle!important;color:var(--ui-text)!important}
+#dashboardSection .panel th{background:var(--ui-table-head)!important;color:var(--ui-head)!important;font-weight:700!important;text-align:left!important}
+#dashboardSection .panel tbody tr:nth-child(even){background:var(--ui-soft)!important}
+#dashboardSection .panel tbody tr:hover{background:var(--ui-hover)!important}
+#dashboardSection .panel td button{margin:2px!important}
+#dashboardSection .panel td{overflow-wrap:anywhere}
+#dashboardSection .panel :is(.badge,.status-badge){display:inline-block;background:var(--ui-soft)!important;border:1px solid var(--ui-strong-line)!important;color:var(--ui-head)!important;font-size:11px!important;font-weight:800;padding:4px 8px;border-radius:999px}
+#dashboardSection .panel :is(.badge,.status-badge).status-open,#dashboardSection .panel span[style*="color:#16834a"]{background:var(--ui-good-bg)!important;color:var(--ui-good)!important;border-color:var(--ui-good-border)!important}
+#dashboardSection .panel :is(.badge,.status-badge).status-closed,#dashboardSection .panel span[style*="color:#a16207"]{background:var(--ui-warning-bg)!important;color:var(--ui-warning)!important;border-color:var(--ui-warning-border)!important}
+#dashboardSection .panel span[style*="color:#b42318"]{background:var(--ui-bad-bg)!important;color:var(--ui-bad)!important;border-color:var(--ui-bad-border)!important}
+#dashboardSection .panel span[style*="color:#777"]{color:var(--ui-muted)!important}
+#dashboardSection .panel .registration-file-link{color:#833b20!important}
+#dashboardSection .panel img{max-width:100%}
+/* Night mode includes the builder, notification feed, rich editor, previews,
+   native options, status labels, and inline cream cards. */
+body.dark-mode #dashboardSection .panel :is(p,label,b,strong,li,div){color:var(--ui-text)}
+body.dark-mode #dashboardSection .panel :is(.small-note,.file-help,.file-category-help,.event-share-note,.club-preview-note,small,.empty){color:var(--ui-muted)!important}
+body.dark-mode #dashboardSection .panel :is(.primary,.secondary,.danger,.about-align-btn){color:#fff6eb!important}
+body.dark-mode #dashboardSection .panel .primary{background:linear-gradient(110deg,#85364c,#a04255)!important;border-color:#d98c9e!important}
+body.dark-mode #dashboardSection .panel :is(.secondary,.about-align-btn){background:#483741!important;color:#ffe2b6!important;border-color:#9a7887!important}
+body.dark-mode #dashboardSection .panel .danger{background:#49252f!important;color:#ffc2c9!important;border-color:#b76777!important}
+body.dark-mode #dashboardSection .panel :is(a,.registration-file-link){color:#f5cf98!important}
+body.dark-mode #dashboardSection .panel .about-align-btn:hover{background:#e8b979!important;color:#27070d!important}
+body.dark-mode #dashboardSection .panel :is(input[type=checkbox],input[type=radio]){accent-color:#e8b979!important}
+body .public-site-header .notification-panel{
+  right:0;top:calc(100% + 10px);background:var(--ui-surface)!important;color:var(--ui-text)!important;
+  border:1px solid var(--ui-strong-line)!important;border-radius:12px!important;box-shadow:0 12px 34px #27070d33!important;
+  padding:13px!important;max-height:min(450px,calc(100dvh - var(--admin-header-height) - 22px));overflow:auto;
+}
+body .public-site-header .notification-panel h3{color:var(--ui-head)!important;font-size:17px!important;margin:0 0 9px;line-height:1.3}
+body .public-site-header .notification-entry{color:var(--ui-text)!important;background:var(--ui-surface)!important;border-bottom:1px solid var(--ui-line)!important;padding:11px 7px;font-size:13px;overflow-wrap:anywhere}
+body .public-site-header .notification-entry:hover{background:var(--ui-hover)!important}
+body .public-site-header .notification-entry strong{color:var(--ui-head)!important;font-size:13px}
+body .public-site-header .notification-entry small{color:var(--ui-muted)!important;font-size:11px}
+#dashboardSection .panel .message{font-size:13px!important;line-height:1.55!important;color:var(--ui-muted);margin:12px 0!important;overflow-wrap:anywhere;white-space:pre-wrap}
+#dashboardSection .panel .message:empty{display:none!important}
+#dashboardSection .panel .message[data-ui-notice-kind]{padding:10px 12px!important;border:1px solid var(--ui-info-border);border-radius:9px;background:var(--ui-info-bg)!important;color:var(--ui-info)!important}
+#dashboardSection .panel .message[data-ui-notice-kind="success"]{background:var(--ui-good-bg)!important;color:var(--ui-good)!important;border-color:var(--ui-good-border)!important}
+#dashboardSection .panel .message[data-ui-notice-kind="error"]{background:var(--ui-bad-bg)!important;color:var(--ui-bad)!important;border-color:var(--ui-bad-border)!important}
+#dashboardSection .panel .message[data-ui-notice-kind="warning"]{background:var(--ui-warning-bg)!important;color:var(--ui-warning)!important;border-color:var(--ui-warning-border)!important}
+#dashboardSection .panel .message.ui-status-pulse{animation:ui-message-in .32s ease both}
+@keyframes ui-message-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+/* Operation toast system. Original inline statuses remain available. */
+#clubOperationToasts{
+  position:fixed;z-index:10000;right:12px;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  margin-left:auto;width:min(420px,calc(100% - 24px));display:flex;flex-direction:column;gap:8px;
+  max-height:calc(100dvh - var(--admin-header-height) - 26px);pointer-events:none
+}
+#clubOperationToasts .ui-toast{
+  position:relative;pointer-events:auto;display:grid;grid-template-columns:38px minmax(0,1fr) 28px;gap:10px;align-items:start;
+  padding:13px 10px 13px 13px;background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--toast-border);
+  border-left:4px solid var(--toast-color);border-radius:12px;box-shadow:0 10px 30px #27070d2e;
+  animation:ui-toast-in .35s cubic-bezier(.2,.8,.2,1) both;overflow:hidden
+}
+#clubOperationToasts .ui-toast[data-kind="success"]{--toast-color:var(--ui-good);--toast-border:var(--ui-good-border);--toast-bg:var(--ui-good-bg)}
+#clubOperationToasts .ui-toast[data-kind="error"]{--toast-color:var(--ui-bad);--toast-border:var(--ui-bad-border);--toast-bg:var(--ui-bad-bg)}
+#clubOperationToasts .ui-toast[data-kind="warning"]{--toast-color:var(--ui-warning);--toast-border:var(--ui-warning-border);--toast-bg:var(--ui-warning-bg)}
+#clubOperationToasts .ui-toast[data-kind="info"]{--toast-color:var(--ui-info);--toast-border:var(--ui-info-border);--toast-bg:var(--ui-info-bg)}
+#clubOperationToasts .ui-toast.ui-toast-out{animation:ui-toast-out .22s ease both}
+#clubOperationToasts .ui-toast-icon{
+  position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--toast-bg);
+  color:var(--toast-color);border:1px solid var(--toast-border);font:800 20px/1 'DM Sans',sans-serif;animation:ui-icon-pop .4s .1s both
+}
+#clubOperationToasts .ui-toast[data-kind="success"] .ui-toast-icon::after{
+  content:"";display:block;width:7px;height:14px;border:solid var(--toast-color);border-width:0 3px 3px 0;
+  transform:rotate(45deg) scale(0);transform-origin:center;animation:ui-check .28s .27s ease-out forwards
+}
+#clubOperationToasts .ui-toast-title{display:block;font-size:14px!important;line-height:1.35!important;color:var(--toast-color)!important;margin-bottom:3px;font-weight:800}
+#clubOperationToasts .ui-toast-text{display:block;font-size:12px!important;line-height:1.5!important;color:var(--ui-text)!important;overflow-wrap:anywhere;max-height:132px;overflow:auto}
+#clubOperationToasts .ui-toast-close{
+  background:transparent!important;color:var(--ui-muted)!important;border:0!important;border-radius:6px;
+  padding:0!important;min-width:28px;min-height:28px;font:500 22px/1 'DM Sans',sans-serif!important;cursor:pointer
+}
+#clubOperationToasts .ui-toast-close:hover{background:var(--ui-hover)!important}
+#clubOperationToasts .ui-toast-progress{position:absolute;inset:auto 0 0;height:3px;overflow:hidden;background:var(--toast-bg)}
+#clubOperationToasts .ui-toast-progress::after{content:"";display:block;width:100%;height:100%;background:var(--toast-color);opacity:.6;transform-origin:left;animation:ui-toast-time var(--toast-duration,5000ms) linear forwards}
+#clubOperationToasts .ui-toast:focus-within .ui-toast-progress::after,#clubOperationToasts .ui-toast:hover .ui-toast-progress::after{animation-play-state:paused}
+@keyframes ui-toast-in{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ui-toast-out{to{opacity:0;transform:translateY(8px)}}
+@keyframes ui-icon-pop{from{transform:scale(.65);opacity:.3}to{transform:scale(1);opacity:1}}
+@keyframes ui-check{to{transform:rotate(45deg) scale(1)}}
+@keyframes ui-toast-time{to{transform:scaleX(0)}}
+
+#clubOperationToasts .ui-toast[data-kind="success"]{box-shadow:0 10px 30px #27070d2e,0 0 0 2px var(--ui-good-bg)}
+/* Progressive enhancement for tablets and desktops. */
+@media(min-width:600px){
+  :root{--admin-header-height:82px}
+  body .public-site-header{padding:9px 22px!important;gap:14px!important}
+  body .public-site-header .studlogo{width:56px!important;height:56px!important;flex-basis:56px!important}
+  body .public-site-header .logo{font-size:18px!important}
+  body .public-site-header .logo::after{font-size:11px!important}
+  body #dashboardSection .main-content{padding:20px 18px 32px!important}
+  #dashboardSection .main-content .panel{padding:20px!important}
+  #dashboardSection .main-content .welcome{padding:25px!important}
+  #dashboardSection .panel .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #dashboardSection .panel .field.full,#dashboardSection .panel .builder-grid .wide{grid-column:1/-1}
+  #dashboardSection .panel .builder-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)!important}
+  #dashboardSection .panel :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea,.about-rich-editor){font-size:14px!important}
+  #dashboardSection .panel #tatlerFieldsEditor>.item{grid-template-columns:minmax(0,1fr) minmax(0,130px) minmax(0,100px)!important}
+  #clubOperationToasts{left:auto;right:20px;bottom:20px;width:400px}
+}
+@media(min-width:901px){
+  body #dashboardSection .main-content{margin-left:276px!important;width:auto!important;max-width:calc(100% - 276px)!important;padding:24px clamp(18px,2.1vw,32px) 35px!important}
+  body.sidebar-collapsed #dashboardSection .main-content{margin-left:0!important;max-width:100%!important}
+  body #dashboardSidebar.dashboard-sidebar{width:276px!important}
+  body #dashboardSidebar .nav-btn,body #dashboardSidebar .sidebar-footer :is(.sidebar-action,.logout){min-height:35px!important;padding:7px 11px!important;font-size:12px!important}
+  #dashboardSection .main-content .panel button{min-height:32px!important;padding:6px 11px!important}
+  #dashboardSection .panel .event-share-tools{grid-template-columns:minmax(0,1fr) auto!important}
+  #dashboardSection .panel .event-qr-wrap{grid-column:1/-1}
+}
+@media(max-width:900px){
+  body #dashboardSection .main-content{width:100%!important;max-width:100%!important;margin-left:0!important}
+  body #dashboardSidebar.dashboard-sidebar{width:min(290px,88vw)!important}
+  /* The existing resize handler can leave the desktop collapsed flag set.
+     Honor the mobile open flag instead of making the menu inaccessible. */
+  body.sidebar-open #dashboardSidebar.dashboard-sidebar{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important}
+  body.sidebar-open #dashboardSidebar .sidebar-heading-text{display:flex}
+  body.sidebar-open #dashboardSidebar :is(.nav-label,.action-label){display:inline}
+  body.sidebar-open #dashboardSidebar :is(.nav-btn,.sidebar-action,.logout){justify-content:flex-start}
+}
+@media(max-width:599px){
+  body .public-site-header .notification-panel{position:fixed!important;top:calc(var(--admin-header-height) + 7px)!important;right:8px!important;width:min(360px,calc(100vw - 16px))!important}
+  #dashboardSection .panel .field.full,#dashboardSection .panel .builder-grid .wide{grid-column:1/-1}
+  #dashboardSection .panel .tab{white-space:normal}
+  #dashboardSection .main-content .panel button{min-height:38px!important}
+  #dashboardSection .panel .event-share-actions button{flex:0 1 auto!important}
+}
+@media(max-width:360px){
+  body .public-site-header{padding:7px 8px!important;gap:7px!important}
+  body .public-site-header .studlogo{width:36px!important;height:36px!important;flex-basis:36px!important}
+  body .public-site-header .logo{font-size:12px!important}
+  body .public-site-header .logo::after{font-size:8px!important}
+  body #dashboardSection .main-content{padding-left:9px!important;padding-right:9px!important}
+  #dashboardSection .main-content .panel{padding:13px 11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #dashboardSection .ui-status-pulse,#clubOperationToasts .ui-toast,#clubOperationToasts .ui-toast-icon,#clubOperationToasts .ui-toast-progress::after{animation:none!important}
+  #clubOperationToasts .ui-toast[data-kind="success"] .ui-toast-icon::after{animation:none!important;transform:rotate(45deg) scale(1)}
+  #dashboardSection button,body #dashboardSidebar{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="public-site-header">
+  <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <div class="contain">
+    <img class="studlogo" src="./Student Logo .png" alt="TNAU Students Club Logo">
+    <div class="logo">TNAU Students' Club Coimbatore</div>
+  </div>
+  <div class="header-notifications">
+    <button type="button" class="notification-bell" id="notificationBell" aria-label="Notifications" aria-expanded="false">🔔<span class="notification-count" id="notificationCount">0</span></button>
+    <div class="notification-panel" id="notificationPanel"><h3>Notifications</h3><div id="notificationList">Loading notifications...</div></div>
+  </div>
+</header>
+
+<main class="dashboard-layout" id="dashboardSection">
+  <aside class="dashboard-sidebar" id="dashboardSidebar">
+    <div class="sidebar-heading"><img class="sidebar-club-logo" id="sidebarClubLogo" src="./Student Logo .png" alt="Club logo"><div class="sidebar-heading-text"><strong id="sidebarClubName">CLUB ADMIN</strong><small>CONTROL PANEL</small></div></div>
+    <nav class="dashboard-nav" aria-label="Club dashboard navigation">
+      <button class="nav-btn active" data-panel="events"><span>▣</span><span class="nav-label">Events</span></button>
+      <button class="nav-btn" data-panel="formbuilder"><span>☷</span><span class="nav-label">Registration Form Builder</span></button>
+      <button class="nav-btn" data-panel="registrations"><span>♙</span><span class="nav-label">Registrations</span></button>
+      <button class="nav-btn" data-panel="results"><span>★</span><span class="nav-label">Results</span></button>
+      <button class="nav-btn" data-panel="rules"><span>☑</span><span class="nav-label">Rules</span></button>
+      <button class="nav-btn" data-panel="clubprofile"><span>◉</span><span class="nav-label">Club Card Profile</span></button>
+      <button class="nav-btn" data-panel="information"><span>ⓘ</span><span class="nav-label">Other Information</span></button>
+      <button class="nav-btn" data-panel="tatlerBookDetails" id="tatlerBookNav" hidden><span>▤</span><span class="nav-label">Tatler Book Details</span></button>
+    </nav>
+    <div class="sidebar-footer"><button type="button" class="sidebar-action" id="themeToggle"><span id="themeIcon">☾</span><span class="action-label" id="themeLabel">Night mode</span></button><button class="logout" id="logoutButton">Logout</button></div>
+  </aside>
+  <button type="button" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close navigation"></button>
+  <div class="main-content"><main class="container">
+
+<section class="welcome">
+  <h2 id="clubHeading">Loading Club Dashboard...</h2>
+  <p id="adminName">Verifying your account...</p>
+</section>
+
+
+
+<section class="panel active" id="events">
+  <h3>Create New Event</h3>
+
+  <form id="eventForm">
+    <div class="form-grid">
+      <div class="field">
+        <label>Event Name *</label>
+        <input id="eventName" required>
+      </div>
+
+      <div class="field">
+        <label>Where should this event appear? *</label>
+        <select id="eventCategory" required>
+          <option value="normal" selected>Normal Event — show on this club page</option>
+          <option value="sangamitra">Sangamitra Event — show on Sangamitra Events page</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Event Type</label>
+        <select id="eventType">
+          <option value="off_stage">Off Stage</option>
+          <option value="on_stage">On Stage</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Event Date *</label>
+        <input id="eventDate" type="date" required>
+      </div>
+
+      <div class="field">
+        <label>Event Time</label>
+        <input id="eventTime" type="time">
+      </div>
+
+      <div class="field full">
+        <label>Venue</label>
+        <input id="eventVenue">
+      </div>
+
+      <div class="field full">
+        <label>Event Description / Rules</label>
+        <textarea id="eventRules"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Registration Deadline</label>
+        <input id="eventRegistrationDeadline" type="datetime-local">
+        <small class="small-note">Optional. Participants should register before this date and time.</small>
+      </div>
+
+      <div class="field">
+        <label>Registration Mode</label>
+        <select id="eventMode">
+          <option value="individual">Individual Only</option>
+          <option value="team">Team Only</option>
+          <option value="both" selected>Individual or Team</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="primary" type="submit">ADD EVENT</button>
+    <div class="message" id="eventMessage"></div>
+  </form>
+
+  <h3 style="margin-top:35px">Your Club Events</h3>
+  <p class="small-note">Your dashboard controls both normal club events and Sangamitra events. Import your club's original Sangamitra’26 events once, then edit, publish, unpublish or delete them here. Registration details remain available in the Registrations tab.</p>
+  <div class="item" style="margin:14px 0;background:#fff8ed">
+    <h4>Original Sangamitra’26 Event List</h4>
+    <p id="baseImportSummary">The original 57-event list is ready. Import will add only events assigned to your club and will skip events already present.</p>
+    <button class="primary" type="button" id="importBaseEventsButton">IMPORT MY CLUB'S SANGAMITRA EVENTS</button>
+    <div class="message" id="baseImportMessage"></div>
+  </div>
+  <div id="eventList" class="list">Loading events...</div>
+
+
+</section>
+
+<section class="panel" id="formbuilder">
+  <h3>Registration Form Builder</h3>
+  <p class="small-note">Choose one of your club events (Sangamitra or Normal) to create or edit its individual registration form.</p>
+  <div class="form-grid" style="align-items:end">
+    <div class="field">
+      <label for="builderEventSelect">Select Event</label>
+      <select id="builderEventSelect"><option value="">Select an event</option></select>
+    </div>
+    <div class="field">
+      <button class="primary" type="button" id="openSelectedBuilderButton">OPEN FORM BUILDER</button>
+    </div>
+  </div>
+  <div class="message" id="builderSelectMessage"></div>
+  <section class="builder" id="formBuilder" style="display:none">
+    <h3>Registration Form Fields</h3>
+    <p class="small-note">Editing form for: <strong id="builderEventName"></strong></p>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Registration Mode</label>
+        <select id="builderMode">
+          <option value="individual">Individual Only</option>
+          <option value="team">Team Only</option>
+          <option value="both">Individual or Team</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Registration Status</label>
+        <select id="builderRegistrationOpen">
+          <option value="true">Open Registration</option>
+          <option value="false">Close Registration</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="item" style="margin-top:15px">
+      <h4>Default Form Fields</h4>
+      <p>Add common participant fields to your form.</p>
+      <button class="secondary" type="button" id="addDefaultsButton">ADD COMMON FIELDS</button>
+    </div>
+
+    <h4>Your Form Fields</h4>
+    <div id="builderFields"></div>
+
+    <div class="item-actions">
+      <button class="secondary" type="button" id="addFieldButton">+ ADD NEW FIELD</button>
+      <button class="secondary" type="button" id="previewButton">PREVIEW FORM</button>
+    </div>
+
+    <div id="formPreview" class="preview-box" style="display:none">
+      <h4>Registration Form Preview</h4>
+      <div id="previewContent"></div>
+    </div>
+
+    <div class="item-actions">
+      <button class="primary" type="button" id="saveFormButton">SAVE REGISTRATION FORM</button>
+      <button class="secondary" type="button" id="closeBuilderButton">CLOSE BUILDER</button>
+    </div>
+
+    <div class="message" id="builderMessage"></div>
+    <p class="small-note">Actual file uploads require Supabase Storage configuration.</p>
+  </section>
+</section>
+
+<section class="panel" id="registrations">
+  <h3>Event-wise Registered Participants</h3>
+  <p>Select an event to view only the participants registered for that event. Each event has its own separate registration view, with column headings matching that event's Registration Form Builder.</p>
+  <div class="field" style="max-width:520px;margin:14px 0;">
+    <label for="registrationEventSelect">Select Event</label>
+    <select id="registrationEventSelect">
+      <option value="">Select an event to view registrations</option>
+    </select>
+  </div>
+  <button class="primary" type="button" id="exportButton">EXPORT THIS EVENT'S REGISTRATIONS (CSV)</button>
+  <div id="registrationEventSummary" class="small-note" style="margin:12px 0;"></div>
+  <div class="table-wrap">
+    <table>
+      <thead id="registrationTableHead">
+        <tr><th>Registration details</th></tr>
+      </thead>
+      <tbody id="registrationRows">
+        <tr><td>Select an event to view registrations.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" id="results">
+  <h3>Submit Event Results</h3>
+
+  <form id="resultForm">
+    <input type="hidden" id="editingResultId" value="">
+    <div class="form-grid">
+      <div class="field full">
+        <label>Select Event *</label>
+        <select id="resultEvent" required><option value="">Select your event</option></select>
+      </div>
+      <div class="field">
+        <label>Result Type *</label>
+        <select id="resultType" required>
+          <option value="individual">Individual</option>
+          <option value="team">Team</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>House (Optional)</label>
+        <select id="resultHouse"><option value="">No house / Not applicable</option></select>
+      </div>
+      <div class="field">
+        <label>Position *</label>
+        <select id="resultPosition" required>
+          <option value="">Select position</option><option value="1">First</option><option value="2">Second</option><option value="3">Third</option><option value="4">Participation</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Points (Optional)</label>
+        <input id="resultPoints" type="number" min="0" step="any" placeholder="Leave blank if not applicable">
+      </div>
+      <div class="field full">
+        <div class="field-actions"><label style="margin:0">Participant Details (Optional)</label><button type="button" class="secondary" id="addParticipantButton">+ ADD TEAM MEMBER</button></div>
+        <p class="small-note">For an individual result, enter one participant. For a team result, add a separate row for each team member. Name, ID number, year and department are all optional.</p>
+        <div id="resultParticipants"></div>
+      </div>
+      <div class="field full"><label>Remarks (Optional)</label><textarea id="resultRemarks"></textarea></div>
+    </div>
+    <div class="button-row"><button class="primary" id="saveResultButton" type="submit">SUBMIT RESULT FOR APPROVAL</button><button class="secondary" id="cancelResultEditButton" type="button" hidden onclick="cancelResultEdit()">CANCEL EDIT</button></div>
+    <div class="message" id="resultMessage"></div>
+  </form>
+
+  <h3>Submitted Results</h3>
+  <div id="resultList" class="list">Loading results...</div>
+</section>
+
+<section class="panel" id="rules">
+  <h3>Event Rules and Instructions</h3>
+  <div id="rulesList" class="list">Loading rules...</div>
+</section>
+
+<section class="panel" id="clubprofile">
+  <h3>Manage Your Club Content &amp; Logo</h3>
+  <p class="small-note">These are separate controls. About the Club content appears on your individual club page. Club Card Description appears only on the main Clubs page.</p>
+
+  <div class="club-branding-preview" aria-label="Live preview of your public club card">
+    <div class="preview-logo-wrap"><img id="clubLogoPreview" alt="Club logo preview" hidden></div>
+    <div class="preview-copy">
+      <h4 id="clubCardPreviewName">Your Club</h4>
+      <div class="preview-divider"></div>
+      <p id="clubCardPreviewDescription">Your club card description will appear here.</p>
+      <span class="preview-button">Explore club &nbsp; →</span>
+    </div>
+  </div>
+  <p class="club-preview-note">Live preview of the card on your public Clubs page.</p>
+
+  <form id="clubCardForm">
+    <h4>1. Club Card Description &amp; Logo</h4>
+    <div class="field full">
+      <label for="clubCardDescription">Club Card Description</label>
+      <textarea id="clubCardDescription" rows="4" maxlength="500" placeholder="Write a short description for the main Clubs page (maximum 500 characters)."></textarea>
+      <div class="file-help">This short description appears only below your club name on the main public Clubs page. It does not change the detailed About the Club content.</div>
+    </div>
+    <div class="field full">
+      <label for="clubCardLogo">Club Logo</label>
+      <input id="clubCardLogo" type="file" accept="image/png,image/jpeg,image/webp">
+      <div class="file-help">PNG, JPG or WebP; maximum 5 MB. The uploaded image will be stored in your club's own Supabase folder.</div>
+    </div>
+    <div id="clubCardMessage" class="message" role="status"></div>
+    <button class="primary" id="saveClubCardButton" type="submit">SAVE CLUB CARD &amp; LOGO</button>
+  </form>
+
+  <hr style="margin:28px 0;border:0;border-top:1px solid rgba(232,185,121,.35)">
+
+  <form id="clubAboutForm">
+    <h4>2. About the Club</h4>
+    <div class="field full">
+      <label for="clubAboutEditor">About the Club Content</label>
+      <div class="about-editor-toolbar" role="toolbar" aria-label="Paragraph alignment">
+        <span class="about-toolbar-label">Paragraph alignment</span>
+        <button type="button" class="about-align-btn" data-align="left" title="Align left" aria-label="Align left">⇤ <span>Left</span></button>
+        <button type="button" class="about-align-btn" data-align="center" title="Align center" aria-label="Align center">↔ <span>Center</span></button>
+        <button type="button" class="about-align-btn" data-align="right" title="Align right" aria-label="Align right">⇥ <span>Right</span></button>
+        <button type="button" class="about-align-btn" data-align="justify" title="Justify" aria-label="Justify">☰ <span>Justify</span></button>
+      </div>
+      <div id="clubAboutEditor" class="about-rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Write the detailed About the Club content for your individual club page (maximum 10,000 characters)."></div>
+      <textarea id="clubAboutContent" hidden aria-hidden="true"></textarea>
+      <div class="file-help">Write each paragraph separately. Select a paragraph and choose Left, Center, Right or Justify. You can also select multiple paragraphs and apply the same alignment.</div>
+    </div>
+    <div id="clubAboutMessage" class="message" role="status"></div>
+    <button class="primary" id="saveClubAboutButton" type="submit">SAVE ABOUT THE CLUB</button>
+  </form>
+</section>
+
+<section class="panel" id="information">
+  <h3>Other Club Information</h3>
+  <div class="item">
+    <h4 id="infoClubName">Club</h4>
+    <p id="infoAdminName"></p>
+    <p>Use Events to create and publish events.</p>
+    <p>Configure a separate registration form for each event.</p>
+    <p>Submit results for Main Admin approval.</p>
+  </div>
+</section>
+
+<section class="panel" id="tatlerBookDetails" hidden>
+  <h3>Tatler Book Details</h3>
+  <p>Manage the Tatler student details form and view submissions. This section is available only to the Tatler Club Admin.</p>
+  <div class="item" style="margin:14px 0">
+    <h4>1. Public Registration Controls</h4>
+    <p>Control whether the Tatler Book banner appears on the public Tatler page and whether students can submit the form. These controls affect only Tatler Book registration.</p>
+    <div class="form-grid" style="margin:12px 0">
+      <div class="field"><label><input type="checkbox" id="tatlerBookVisible" checked> Show Tatler Book registration on public page</label><small>Enabled = visible. Disabled = completely hidden.</small></div>
+      <div class="field"><label><input type="checkbox" id="tatlerBookOpen" checked> Accept Tatler Book registrations</label><small>Enabled = students can submit. Disabled = form remains visible but closed.</small></div>
+    </div>
+    <button type="button" class="primary" id="tatlerSaveSettingsBtn">SAVE REGISTRATION CONTROLS</button>
+    <div id="tatlerSettingsMessage" class="message"></div>
+  </div>
+  <div class="item" style="margin:14px 0">
+    <h4>2. Manage Department List</h4>
+    <p>Add, rename or remove departments here. The saved list will appear as a dropdown on the public Tatler Book registration form and will also be used for department filtering.</p>
+    <div id="tatlerDepartmentEditor" style="display:grid;gap:8px;margin:12px 0"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="secondary" id="tatlerAddDepartmentBtn">+ ADD DEPARTMENT</button>
+      <button type="button" class="primary" id="tatlerSaveDepartmentsBtn">SAVE DEPARTMENT LIST</button>
+    </div>
+    <div id="tatlerDepartmentsMessage" class="message"></div>
+  </div>
+  <div class="item" style="margin:14px 0">
+    <h4>3. Edit Public Form Fields</h4>
+    <p>Add, edit, remove and reorder the fields shown on the Tatler student details form. Changes are published when saved.</p>
+    <div id="tatlerFieldsEditor"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button type="button" class="secondary" id="tatlerAddFieldBtn">+ ADD FIELD</button>
+      <button type="button" class="primary" id="tatlerSaveFieldsBtn">SAVE &amp; PUBLISH FORM</button>
+    </div><div id="tatlerFieldsMessage" class="message"></div>
+  </div>
+  <div class="item">
+    <h4>4. Submitted Student Details</h4>
+    <div class="form-grid" style="margin:12px 0">
+      <div class="field"><label>Department</label><select id="tatlerDepartmentFilter"><option value="">All departments</option></select></div>
+      <div class="field"><label>Search name / ID</label><input id="tatlerSearch" placeholder="Student name or register number"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <button type="button" class="secondary" id="tatlerRefreshBtn">REFRESH DETAILS</button>
+      <button type="button" class="primary" id="tatlerExportCsvBtn">DOWNLOAD FILTERED DETAILS (CSV)</button>
+      <button type="button" class="secondary" id="tatlerExportExcelBtn">DOWNLOAD FILTERED DETAILS (EXCEL)</button>
+      <button type="button" class="secondary" id="tatlerDepartmentPhotosBtn">DOWNLOAD FILTERED PHOTOS (ZIP)</button>
+    </div>
+    <div id="tatlerSubmissionsTable" style="overflow-x:auto">No student details loaded.</div>
+  </div>
+</section>
+
+</main></div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://qhnprftpirissxeyftwc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iNYKkAQh3wmmt2r63-lm2g_rO5EDwIt";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let currentClub = null;
+let events = [];
+let houses = [];
+let registrations = [];
+let results = [];
+let editingEventId = null;
+let builderFields = [];
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+
+function showMessage(id, text) {
+  $(id).textContent = text;
+}
+
+function makeKey() {
+  return "field_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,7);
+}
+
+function showPanel(panelId) {
+  // Never allow a non-Tatler club admin to open the Tatler-only panel,
+  // even if another script or a stale menu item requests it.
+  if (panelId === "tatlerBookDetails" && !isTatlerClub()) return;
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(t => t.classList.remove("active"));
+  $(panelId).classList.add("active");
+  document.querySelector(`[data-panel="${panelId}"]`)?.classList.add("active");
+  if (window.matchMedia("(max-width: 900px)").matches) closeClubSidebar();
+}
+document.querySelectorAll(".nav-btn").forEach(button => button.addEventListener("click", () => showPanel(button.dataset.panel)));
+function closeClubSidebar(){document.body.classList.remove("sidebar-open");syncClubSidebarButton();}
+function syncClubSidebarButton(){const b=$("sidebarToggle");if(!b)return;const open=window.matchMedia("(max-width: 900px)").matches?document.body.classList.contains("sidebar-open"):!document.body.classList.contains("sidebar-collapsed");b.textContent=open?"×":"☰";b.setAttribute("aria-expanded",String(open));}
+(function initClubShell(){document.body.classList.remove("sidebar-collapsed");const mobile=()=>window.matchMedia("(max-width: 900px)").matches;const toggle=$("sidebarToggle");toggle?.addEventListener("click",()=>{if(mobile())document.body.classList.toggle("sidebar-open");else document.body.classList.toggle("sidebar-collapsed");syncClubSidebarButton();});$("sidebarBackdrop")?.addEventListener("click",closeClubSidebar);const theme=$("themeToggle");function applyTheme(mode){const dark=mode==="dark";document.body.classList.toggle("dark-mode",dark);$("themeLabel").textContent=dark?"Day mode":"Night mode";$("themeIcon").textContent=dark?"☀":"☾";theme?.setAttribute("aria-label",dark?"Switch to day mode":"Switch to night mode");}try{applyTheme(localStorage.getItem("tnau-club-admin-theme")||"light");}catch(e){applyTheme("light");}theme?.addEventListener("click",()=>{const next=document.body.classList.contains("dark-mode")?"light":"dark";applyTheme(next);try{localStorage.setItem("tnau-club-admin-theme",next);}catch(e){}});window.addEventListener("resize",syncClubSidebarButton);syncClubSidebarButton();})();
+
+/* SESSION AND CLUB VERIFICATION */
+async function verifySession() {
+  const { data: sessionData, error: sessionError } = await db.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    window.location.replace("login.html");
+    return false;
+  }
+
+  currentUser = sessionData.session.user;
+
+  const { data: profile, error: profileError } = await db
+    .from("profiles")
+    .select("id, full_name, role, club_id, active")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (profileError || !profile || profile.role !== "club_admin" ||
+      profile.active !== true || !profile.club_id) {
+    console.error("Profile verification failed:", profileError);
+    window.location.replace("login.html");
+    return false;
+  }
+
+  const { data: club, error: clubError } = await db
+    .from("clubs")
+    .select("id, name, about_content, club_card_description, logo_url")
+    .eq("id", profile.club_id)
+    .single();
+
+  if (clubError || !club) {
+    console.error("Club loading failed:", clubError);
+    alert("Unable to load your assigned club: " + (clubError?.message || "Club not found"));
+    return false;
+  }
+
+  currentProfile = profile;
+  currentClub = club;
+  initTatlerBookDetails();
+
+  $("clubHeading").textContent = club.name + " Dashboard";
+  $("adminName").textContent = "Welcome, " + (profile.full_name || "Club Admin");
+  $("infoClubName").textContent = club.name;
+  $("infoAdminName").textContent = "Club Admin: " + (profile.full_name || "");
+  loadClubProfileEditor();
+  applyClubDashboardLogo(club.logo_url);
+  subscribeClubBranding();
+  loadClubNotifications();
+  subscribeClubNotifications();
+  if(!window.clubNotificationRefreshTimer)window.clubNotificationRefreshTimer=setInterval(()=>{loadClubNotifications();refreshClubBranding();},30000);
+
+  return true;
+}
+
+/* Shared club logo: the sidebar reads the same clubs.logo_url field as the public club page. */
+function applyClubDashboardLogo(url){
+  const img=$("sidebarClubLogo");
+  if(img){img.onerror=()=>{img.onerror=null;img.src="./Student Logo .png";img.style.visibility="visible";};img.src=url?(url+(url.includes("?")?"&":"?")+"dashboard_logo_refresh="+Date.now()):"./Student Logo .png";img.style.visibility="visible";}
+  const name=$("sidebarClubName");if(name)name.textContent=(currentClub?.name||"CLUB ADMIN").toUpperCase();
+}
+let clubBrandingChannel=null;
+async function refreshClubBranding(){
+  if(!currentClub?.id)return;
+  try{const {data,error}=await db.from("clubs").select("id,name,logo_url").eq("id",currentClub.id).single();if(!error&&data&&(data.logo_url!==currentClub.logo_url||data.name!==currentClub.name)){currentClub={...currentClub,...data};applyClubDashboardLogo(currentClub.logo_url);loadClubProfileEditor();}}catch(e){console.warn("Club branding refresh failed:",e);}
+}
+function subscribeClubBranding(){
+  if(!currentClub?.id)return;
+  if(clubBrandingChannel)db.removeChannel(clubBrandingChannel);
+  clubBrandingChannel=db.channel("club-branding-"+currentClub.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"clubs",filter:"id=eq."+currentClub.id},payload=>{
+    if(payload.new){currentClub={...currentClub,...payload.new};applyClubDashboardLogo(currentClub.logo_url);loadClubProfileEditor();}
+  }).subscribe();
+}
+let clubNotificationChannel=null;
+async function loadClubNotifications(){
+  if(!currentClub?.id)return;
+  const list=$("notificationList"),badge=$("notificationCount");
+  try{
+    // Fetch this club's event IDs first. Registration notifications are then
+    // restricted to those event IDs, so another club's registrations never appear.
+    const ev=await db.from("events").select("id,event_name,created_at").eq("club_id",currentClub.id).order("created_at",{ascending:false});
+    if(ev.error) throw ev.error;
+    const clubEvents=ev.data||[];
+    const eventIds=clubEvents.map(x=>x.id);
+    const eventNames=new Map(clubEvents.map(x=>[String(x.id),x.event_name||"Club event"]));
+    const [reg,res]=await Promise.all([
+      eventIds.length?db.from("registrations").select("id,participant_name,event_id,created_at").in("event_id",eventIds).order("created_at",{ascending:false}).limit(20):Promise.resolve({data:[],error:null}),
+      db.from("results").select("id,event_id,approval_status,created_at").eq("submitted_by",currentUser.id).order("created_at",{ascending:false}).limit(6)
+    ]);
+    if(reg.error) console.warn("Club registration notifications query failed:",reg.error);
+    const items=[];
+    clubEvents.slice(0,6).forEach(x=>items.push({time:x.created_at,title:"Event update",body:x.event_name||"A club event was updated"}));
+    if(!reg.error)(reg.data||[]).forEach(x=>{
+      const participant=(x.participant_name||"A participant").trim();
+      const eventName=eventNames.get(String(x.event_id))||"your club event";
+      items.push({time:x.created_at,title:"New event registration",body:participant+" registered for "+eventName});
+    });
+    if(!res.error)(res.data||[]).forEach(x=>items.push({time:x.created_at,title:"Result status",body:"Your submitted result status: "+(x.approval_status||"submitted")}));
+    items.sort((a,b)=>new Date(b.time||0)-new Date(a.time||0));
+    badge.textContent=String(items.length);badge.style.display=items.length?"block":"none";
+    list.innerHTML=items.length?items.slice(0,12).map(x=>`<div class="notification-entry"><strong>${escapeHTML(x.title)}</strong>${escapeHTML(x.body)}<br><small>${x.time?new Date(x.time).toLocaleString():""}</small></div>`).join(""):"<div class=notification-entry>No recent notifications.</div>";
+  }catch(err){console.warn("Club notifications unavailable:",err);list.textContent="Notifications are temporarily unavailable.";}
+}
+function subscribeClubNotifications(){if(clubNotificationChannel)db.removeChannel(clubNotificationChannel);clubNotificationChannel=db.channel("club-admin-notifications-"+currentClub.id).on("postgres_changes",{event:"*",schema:"public",table:"events",filter:"club_id=eq."+currentClub.id},loadClubNotifications).on("postgres_changes",{event:"INSERT",schema:"public",table:"registrations"},loadClubNotifications).on("postgres_changes",{event:"UPDATE",schema:"public",table:"results",filter:"submitted_by=eq."+currentUser.id},loadClubNotifications).subscribe();}
+$("notificationBell")?.addEventListener("click",()=>{const p=$("notificationPanel"),open=!p.classList.contains("open");p.classList.toggle("open",open);$("notificationBell").setAttribute("aria-expanded",String(open));});
+document.addEventListener("click",e=>{if(!e.target.closest(".header-notifications")){$("notificationPanel")?.classList.remove("open");$("notificationBell")?.setAttribute("aria-expanded","false");}});
+
+/* ABOUT-THE-CLUB RICH TEXT AND PARAGRAPH ALIGNMENT */
+function setAboutEditorContent(value) {
+  const editor = $("clubAboutEditor");
+  const raw = String(value || "");
+  if (!raw.trim()) {
+    editor.innerHTML = "";
+    $("clubAboutContent").value = "";
+    return;
+  }
+
+  // Older saved content is plain text with blank lines between paragraphs.
+  if (!/<\/?(p|div|br|strong|b|em|i|u|ul|ol|li)\b/i.test(raw)) {
+    editor.innerHTML = raw.split(/\n\s*\n/).map(paragraph =>
+      "<p></p>".replace("</p>", escapeHTML(paragraph).replace(/\n/g, "<br>") + "</p>")
+    ).join("");
+  } else {
+    const parsed = new DOMParser().parseFromString(raw, "text/html");
+    const allowed = new Set(["P", "DIV", "BR", "STRONG", "B", "EM", "I", "U", "UL", "OL", "LI"]);
+    const cleanNode = node => {
+      if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.nodeValue || "");
+      if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+      const tag = node.tagName.toUpperCase();
+      if (!allowed.has(tag)) {
+        const fragment = document.createDocumentFragment();
+        [...node.childNodes].forEach(child => fragment.appendChild(cleanNode(child)));
+        return fragment;
+      }
+      const clean = document.createElement(tag.toLowerCase());
+      if (["P", "DIV"].includes(tag)) {
+        const align = node.style.textAlign;
+        if (["left", "center", "right", "justify"].includes(align)) clean.style.textAlign = align;
+      }
+      [...node.childNodes].forEach(child => clean.appendChild(cleanNode(child)));
+      return clean;
+    };
+    editor.replaceChildren(...[...parsed.body.childNodes].map(cleanNode));
+  }
+  $("clubAboutContent").value = editor.innerHTML;
+}
+
+$("clubAboutEditor").addEventListener("input", () => {
+  $("clubAboutContent").value = $("clubAboutEditor").innerHTML;
+});
+
+function getAboutEditorHTML() {
+  const editor = $("clubAboutEditor");
+  const plainText = (editor.innerText || "").trim();
+  if (plainText.length > 10000) throw new Error("About the Club content must be 10,000 characters or fewer.");
+  if (!plainText) return "";
+  const html = editor.innerHTML.trim();
+  $("clubAboutContent").value = html;
+  return html;
+}
+
+function applyAboutParagraphAlignment(alignment) {
+  const editor = $("clubAboutEditor");
+  editor.focus();
+  const command = {
+    left: "justifyLeft",
+    center: "justifyCenter",
+    right: "justifyRight",
+    justify: "justifyFull"
+  }[alignment];
+  if (!command) return;
+  document.execCommand(command, false, null);
+  $("clubAboutContent").value = editor.innerHTML;
+}
+
+document.querySelectorAll(".about-align-btn").forEach(button => {
+  button.addEventListener("mousedown", event => event.preventDefault());
+  button.addEventListener("click", () => applyAboutParagraphAlignment(button.dataset.align));
+});
+
+/* SEPARATE ABOUT-THE-CLUB AND CLUB-CARD CONTROLS */
+function loadClubProfileEditor() {
+  $("clubCardPreviewName").textContent = currentClub?.name || "Your Club";
+  setAboutEditorContent(currentClub?.about_content || "");
+  $("clubCardDescription").value = currentClub?.club_card_description || "";
+  $("clubCardPreviewDescription").textContent = currentClub?.club_card_description || "No club card description has been saved yet.";
+  const preview = $("clubLogoPreview");
+  if (currentClub?.logo_url) {
+    preview.src = currentClub.logo_url;
+    preview.hidden = false;
+  } else {
+    preview.removeAttribute("src");
+    preview.hidden = true;
+  }
+}
+
+$("clubCardDescription").addEventListener("input", () => {
+  $("clubCardPreviewDescription").textContent = $("clubCardDescription").value.trim() || "Your club card description will appear here.";
+});
+
+$("clubCardLogo").addEventListener("change", () => {
+  const file = $("clubCardLogo").files?.[0];
+  if (!file) return;
+  const allowed = ["image/png", "image/jpeg", "image/webp"];
+  if (!allowed.includes(file.type) || file.size > 5 * 1024 * 1024) {
+    $("clubCardLogo").value = "";
+    showMessage("clubCardMessage", "Choose a PNG, JPG or WebP image smaller than 5 MB.");
+    return;
+  }
+  const preview = $("clubLogoPreview");
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+  showMessage("clubCardMessage", "Logo selected. Click Save Club Card & Logo to publish it.");
+});
+
+$("clubAboutForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("saveClubAboutButton");
+  button.disabled = true;
+  button.textContent = "SAVING...";
+  showMessage("clubAboutMessage", "Saving About the Club content...");
+  try {
+    if (!currentClub?.id) throw new Error("Your assigned club could not be identified. Please sign in again.");
+    const { data: updatedClub, error } = await db.from("clubs")
+      .update({ about_content: getAboutEditorHTML() })
+      .eq("id", currentClub.id)
+      .select("id, name, about_content, club_card_description, logo_url")
+      .single();
+    if (error) throw new Error("Could not save About the Club content: " + error.message);
+    currentClub = updatedClub;
+    showMessage("clubAboutMessage", "About the Club content saved successfully. The club card description was not changed.");
+  } catch (error) {
+    console.error("About the Club save failed:", error);
+    showMessage("clubAboutMessage", error.message || "Unable to save About the Club content.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "SAVE ABOUT THE CLUB";
+  }
+});
+
+$("clubCardForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("saveClubCardButton");
+  const file = $("clubCardLogo").files?.[0];
+  const cardDescription = $("clubCardDescription").value.trim();
+  button.disabled = true;
+  button.textContent = "SAVING...";
+  showMessage("clubCardMessage", "Saving club card description and logo...");
+  try {
+    if (!currentClub?.id) throw new Error("Your assigned club could not be identified. Please sign in again.");
+    let logoUrl = currentClub.logo_url || null;
+    if (file) {
+      const extension = file.name.split(".").pop().toLowerCase();
+      const safeExtension = ["png", "jpg", "jpeg", "webp"].includes(extension) ? extension : (file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg");
+      const storagePath = `${currentClub.id}/club-logo-${Date.now()}.${safeExtension}`;
+      const { error: uploadError } = await db.storage.from("club-assets").upload(storagePath, file, {
+        cacheControl: "3600", upsert: false, contentType: file.type
+      });
+      if (uploadError) throw new Error("Logo upload failed: " + uploadError.message + ". Check that the club-assets bucket and storage policies are set up.");
+      const { data: publicData } = db.storage.from("club-assets").getPublicUrl(storagePath);
+      logoUrl = publicData?.publicUrl || null;
+      if (!logoUrl) throw new Error("The uploaded logo URL could not be created.");
+    }
+    const { data: updatedClub, error } = await db.from("clubs")
+      .update({ club_card_description: cardDescription, logo_url: logoUrl })
+      .eq("id", currentClub.id)
+      .select("id, name, about_content, club_card_description, logo_url")
+      .single();
+    if (error) throw new Error("Could not save club card details: " + error.message);
+    currentClub = updatedClub;
+    loadClubProfileEditor();
+    applyClubDashboardLogo(updatedClub.logo_url);
+    $("clubCardLogo").value = "";
+    showMessage("clubCardMessage", "Club card description and logo saved successfully. About the Club content was not changed.");
+  } catch (error) {
+    console.error("Club card save failed:", error);
+    showMessage("clubCardMessage", error.message || "Unable to save club card details.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "SAVE CLUB CARD & LOGO";
+  }
+});
+
+const SANGAMITRA_BASE_EVENTS = [
+  {
+    "id": "emmoliyil-semmozhi",
+    "name": "எம்மொழியில் செம்மொழி",
+    "category": "on-stage",
+    "club": "Tamil Illakiya Mandram",
+    "participants": "1 participant per house",
+    "theme": "மோதிப் பார்க்கலாமா!!"
+  },
+  {
+    "id": "maathi-pesu",
+    "name": "மாத்திப் பேசு",
+    "category": "on-stage",
+    "club": "Tamil Illakiya Mandram",
+    "participants": "1 participant per house",
+    "theme": "To Be Announced"
+  },
+  {
+    "id": "the-death-of-language",
+    "name": "The Death of Language",
+    "category": "on-stage",
+    "club": "Literary Club",
+    "participants": "1 participant per house",
+    "theme": "When Words Lose Their Meaning!"
+  },
+  {
+    "id": "book-to-drama",
+    "name": "Book to Drama",
+    "category": "on-stage",
+    "club": "Literary Club",
+    "participants": "7–10 participants per house",
+    "theme": "Turn Pages into Performances!"
+  },
+  {
+    "id": "shipwreck",
+    "name": "Shipwreck",
+    "category": "on-stage",
+    "club": "Literary Club",
+    "participants": "1 participant per house",
+    "theme": "Survive the Storm with the Power of Persuasion!"
+  },
+  {
+    "id": "natya-shastra",
+    "name": "Natya Shastra",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "1 participant per house",
+    "theme": "Naan Bharatham la vanakkam sonnen, idhu kooda theriyalayaa?"
+  },
+  {
+    "id": "adapt-tune",
+    "name": "Adapt Tune",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "5 participants per house",
+    "theme": "Oru vaati aada aramichuta yen pecha naaney keka maten"
+  },
+  {
+    "id": "creative-dance",
+    "name": "Creative Dance",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "8–10 participants per house",
+    "theme": "Avan sudu thanni laye kaiya viduvan…Ippa summava viduvan"
+  },
+  {
+    "id": "silent-scream",
+    "name": "Silent Scream",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "6–8 participants per house",
+    "theme": "Vasanama da mukkiyam Acting ah paaruda"
+  },
+  {
+    "id": "adzap",
+    "name": "Adzap",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "6 + 1 participants per house",
+    "theme": "Ennada idhu idhellam vyabaram aavadhu"
+  },
+  {
+    "id": "copy-paste",
+    "name": "Copy Paste",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "Maximum 10 participants per house",
+    "theme": "Enna thirai la nadakrathu lam Tharai la varudhu.."
+  },
+  {
+    "id": "cini-mini",
+    "name": "Cini Mini",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "Maximum 10 participants per house",
+    "theme": "Rajinikanth Ara spoon-u Rishikanth Onra spoon-u"
+  },
+  {
+    "id": "choreo-clash",
+    "name": "Choreo Clash",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "Maximum 8 participants per house",
+    "theme": "indha oru paata vachu ivanga podra aatam irukeyy"
+  },
+  {
+    "id": "duo-delight",
+    "name": "Duo Delight",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "2 participants (a boy and a girl) per house",
+    "theme": "Synchronized Dance"
+  },
+  {
+    "id": "mono-acting",
+    "name": "Mono Acting",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "1 participant per house",
+    "theme": "Solo Acting"
+  },
+  {
+    "id": "non-classical-solo",
+    "name": "Non-Classical Solo",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "1 entry per house; participant count not specified",
+    "theme": "To Be Announced"
+  },
+  {
+    "id": "world-of-rhythms",
+    "name": "World of Rhythms",
+    "category": "on-stage",
+    "club": "Dramatics Club",
+    "participants": "6–8 participants per house",
+    "theme": "Dance Styles from Other Countries"
+  },
+  {
+    "id": "raga-of-rhythm",
+    "name": "Raga of Rhythm",
+    "category": "on-stage",
+    "club": "Orchestra Club",
+    "participants": "1 entry per house; participant count not specified",
+    "theme": "Classical Solo"
+  },
+  {
+    "id": "avengers-of-rhythm",
+    "name": "Avengers of Rhythm",
+    "category": "on-stage",
+    "club": "Orchestra Club",
+    "participants": "1 entry per house; participant count not specified",
+    "theme": "Orchestral Group"
+  },
+  {
+    "id": "solo-verse",
+    "name": "Solo Verse",
+    "category": "on-stage",
+    "club": "Orchestra Club",
+    "participants": "1 participant per house",
+    "theme": "Solo Singing"
+  },
+  {
+    "id": "dual-symphony",
+    "name": "Dual Symphony",
+    "category": "on-stage",
+    "club": "Orchestra Club",
+    "participants": "2 participants per house",
+    "theme": "Duet Singing"
+  },
+  {
+    "id": "naatupura",
+    "name": "Naatupura",
+    "category": "on-stage",
+    "club": "Orchestra Club",
+    "participants": "1 entry per house; participant count not specified",
+    "theme": "Folk Song Group"
+  },
+  {
+    "id": "solo-strings",
+    "name": "Solo Strings",
+    "category": "on-stage",
+    "club": "Orchestra Club",
+    "participants": "1 instrumentalist per house",
+    "theme": "Instrumental Solo"
+  },
+  {
+    "id": "raptology",
+    "name": "Raptology",
+    "category": "on-stage",
+    "club": "Orchestra Club",
+    "participants": "1 rapper + 1 instrumentalist per house",
+    "theme": "Rap Performance"
+  },
+  {
+    "id": "fashionista",
+    "name": "Fashionista",
+    "category": "on-stage",
+    "club": "Arts Club",
+    "participants": "2 participants per team / house",
+    "theme": "India ponnu thango... Italy kannu thango..."
+  },
+  {
+    "id": "dubbing-artist",
+    "name": "Dubbing Artist (Dub a Clip)",
+    "category": "on-stage",
+    "club": "Photography Club",
+    "participants": "3 members per house",
+    "theme": "Dub a Clip"
+  },
+  {
+    "id": "host-hunt",
+    "name": "Host Hunt",
+    "category": "on-stage",
+    "club": "Compering Club",
+    "participants": "2 participants per team / house",
+    "theme": "Circus na Singam irukanum, Sabai na enga Sangam irukanum"
+  },
+  {
+    "id": "book-review",
+    "name": "புத்தக விமர்சனம்",
+    "category": "off-stage",
+    "club": "Tamil Illakiya Mandram",
+    "participants": "1 participant per house",
+    "theme": "டேய் பரமா படிடா.."
+  },
+  {
+    "id": "kaviyoviyam",
+    "name": "கவியோவியம்",
+    "category": "off-stage",
+    "club": "Tamil Illakiya Mandram",
+    "participants": "2 individual participants per house",
+    "theme": "சங்கத்தில் பாடாத கவிதை..."
+  },
+  {
+    "id": "tamilodu-vilayadu",
+    "name": "தமிழோடு விளையாடு",
+    "category": "off-stage",
+    "club": "Tamil Illakiya Mandram",
+    "participants": "2 participants per team / house",
+    "theme": "தமிழுக்கு எண் ஒன்றை அழுத்தவும்..."
+  },
+  {
+    "id": "kathai-kalam",
+    "name": "கதைக் களம்",
+    "category": "off-stage",
+    "club": "Tamil Illakiya Mandram",
+    "participants": "1 participant per house",
+    "theme": "நடுவுல கொஞ்சம் பக்கத்தைக் காணோம்!"
+  },
+  {
+    "id": "table-on-fire",
+    "name": "Table on Fire",
+    "category": "off-stage",
+    "club": "Literary Club",
+    "participants": "1 participant per house",
+    "theme": "Let Your Thoughts Find Their Rhythm!"
+  },
+  {
+    "id": "the-story-auction",
+    "name": "The Story Auction",
+    "category": "off-stage",
+    "club": "Literary Club",
+    "participants": "2 participants per entry / house",
+    "theme": "Bid for Ideas, Build a Story!"
+  },
+  {
+    "id": "the-cipher-poet",
+    "name": "The Cipher Poet",
+    "category": "off-stage",
+    "club": "Literary Club",
+    "participants": "2 participants per entry / house",
+    "theme": "Unlock the Words, Unravel the Mystery!"
+  },
+  {
+    "id": "lights-camera-dance",
+    "name": "Lights Camera Dance",
+    "category": "off-stage",
+    "club": "Dramatics Club",
+    "participants": "Maximum 3 performers per house (excluding editor and videographer)",
+    "theme": "Dance Video"
+  },
+  {
+    "id": "minute-to-frame",
+    "name": "Minute to Frame",
+    "category": "off-stage",
+    "club": "Dramatics Club",
+    "participants": "1 participant per house",
+    "theme": "One Minute Performance"
+  },
+  {
+    "id": "start-music",
+    "name": "Start Music",
+    "category": "off-stage",
+    "club": "Orchestra Club",
+    "participants": "2 participants per house",
+    "theme": "Music Quiz"
+  },
+  {
+    "id": "portraits",
+    "name": "Portraits",
+    "category": "off-stage",
+    "club": "Arts Club",
+    "participants": "1 entry per house; participant count not specified",
+    "theme": "Kayil midhakkum kanava nee"
+  },
+  {
+    "id": "pencil-sketch",
+    "name": "Pencil Sketch",
+    "category": "off-stage",
+    "club": "Arts Club",
+    "participants": "1 entry per house; participant count not specified",
+    "theme": "Chithiramae senthaen mazhaiye"
+  },
+  {
+    "id": "bottle-art",
+    "name": "Bottle Art",
+    "category": "off-stage",
+    "club": "Arts Club",
+    "participants": "2 members per team / house",
+    "theme": "Addada mazhada..Bottle-ku azhagu vandhathada!"
+  },
+  {
+    "id": "rangoli",
+    "name": "Rangoli",
+    "category": "off-stage",
+    "club": "Arts Club",
+    "participants": "2 members per team / house",
+    "theme": "Rangola hola hola penne nee thano...!"
+  },
+  {
+    "id": "fruit-carving",
+    "name": "Fruit Carving",
+    "category": "off-stage",
+    "club": "Arts Club",
+    "participants": "1 individual participant per house",
+    "theme": "Idha saapdalaama...? Illa museum la vechudalaama?"
+  },
+  {
+    "id": "face-painting",
+    "name": "Face Painting",
+    "category": "off-stage",
+    "club": "Arts Club",
+    "participants": "2 participants per team / house",
+    "theme": "Mugam kaatu nee...muzhu venpani...!"
+  },
+  {
+    "id": "on-spot-photography",
+    "name": "On Spot Photography",
+    "category": "off-stage",
+    "club": "Photography Club",
+    "participants": "2 entries per house; participant count per entry not specified",
+    "theme": "Theme provided on the spot"
+  },
+  {
+    "id": "shoot-it-live",
+    "name": "Shoot It Live",
+    "category": "off-stage",
+    "club": "Photography Club",
+    "participants": "2 participants per house",
+    "theme": "Videography"
+  },
+  {
+    "id": "silver-screen",
+    "name": "Silver Screen (Short Film)",
+    "category": "off-stage",
+    "club": "Photography Club",
+    "participants": "No. of members – exception (as stated in rules)",
+    "theme": "Open Theme"
+  },
+  {
+    "id": "admorph",
+    "name": "Admorph",
+    "category": "off-stage",
+    "club": "Tatler Club",
+    "participants": "3 members per team",
+    "theme": "Think beyond the product."
+  },
+  {
+    "id": "poster-designing",
+    "name": "Poster Designing",
+    "category": "off-stage",
+    "club": "Technical Committee",
+    "participants": "Not specified in rules",
+    "theme": "To Be Announced"
+  },
+  {
+    "id": "trailer-thrills",
+    "name": "Trailer Thrills",
+    "category": "off-stage",
+    "club": "Technical Committee",
+    "participants": "Not specified in rules",
+    "theme": "To Be Announced"
+  },
+  {
+    "id": "best-manager",
+    "name": "Best Manager",
+    "category": "off-stage",
+    "club": "Planning Forum",
+    "participants": "2 entries per house; team size not specified",
+    "theme": "A true manager doesn't wait for opportunities; they create solutions out of challenges."
+  },
+  {
+    "id": "pitch-the-impossible",
+    "name": "Pitch the Impossible",
+    "category": "off-stage",
+    "club": "Planning Forum",
+    "participants": "2 participants per entry / house",
+    "theme": "Impossible ideas, extraordinary presentations"
+  },
+  {
+    "id": "crisis-commanders",
+    "name": "Crisis Commanders",
+    "category": "off-stage",
+    "club": "Planning Forum",
+    "participants": "2 participants per entry / house",
+    "theme": "When everything goes wrong, your decision matters."
+  },
+  {
+    "id": "mission-impuzzleble",
+    "name": "Mission Impuzzleble",
+    "category": "off-stage",
+    "club": "MASU",
+    "participants": "2 participants per house",
+    "theme": "Piece together the genius!"
+  },
+  {
+    "id": "reelution-the-red-revolution",
+    "name": "Reelution – The Red Revolution",
+    "category": "off-stage",
+    "club": "Uthiram Club",
+    "participants": "1 entry per house; participant count not specified",
+    "theme": "Youth in Action – Donate Blood, Inspire Humanity"
+  },
+  {
+    "id": "treasure-hunt",
+    "name": "Treasure Hunt",
+    "category": "off-stage",
+    "club": "Anti-Drug Club",
+    "participants": "3 participants per team / house",
+    "theme": "Decode the Truth, Trust Your Team, Discover Freedom!"
+  },
+  {
+    "id": "ipl-mega-auction",
+    "name": "IPL Mega Auction",
+    "category": "off-stage",
+    "club": "Games Club",
+    "participants": "4–5 participants per team",
+    "theme": "IPL Mega Auction"
+  },
+  {
+    "id": "rally",
+    "name": "Rally",
+    "category": "general",
+    "club": "To Be Confirmed",
+    "participants": "Not specified in rules",
+    "theme": "To Be Announced"
+  }
+];
+
+/* EVENT REGISTRATION LINKS + QR CODES (CLUB ADMIN ONLY) */
+function publicClubPagePath(clubName) {
+  const normalized = String(clubName || "").trim().toLowerCase();
+  // Confirmed public page filename supplied by the site owner.
+  if (normalized === "games club") return "/games.html";
+  // Other club pages follow the site's standard slug convention. Update this
+  // mapping if a club uses a different filename.
+  const known = {
+    "planning forum":"planning-forum.html",
+    "tamil illakiya mandram":"tamil-illakiya-mandram.html",
+    "literary club":"literary-club.html",
+    "dramatics club":"dramatics-club.html",
+    "orchestra club":"orchestra-club.html",
+    "photography club":"photography-club.html",
+    "tatler club":"tatler-club.html",
+    "arts club":"arts-club.html",
+    "technical committee":"technical-committee.html",
+    "uthiram club":"uthiram-club.html",
+    "compering club":"compering-club.html",
+    "anti-drug club":"anti-drug-club.html",
+    "masu":"masu.html"
+  };
+  return "/" + (known[normalized] || (normalized.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") + ".html"));
+}
+function getEventRegistrationUrl(event) {
+  const url = new URL(publicClubPagePath(currentClub?.name || ""), window.location.origin);
+  url.searchParams.set("event_id", event.id);
+  return url.href;
+}
+function renderEventQrCodes() {
+  if (typeof QRCode === "undefined") return;
+  document.querySelectorAll("[data-event-qr]").forEach(box => {
+    const url = box.dataset.eventUrl;
+    if (!url || box.dataset.rendered === "true") return;
+    box.dataset.rendered = "true";
+    new QRCode(box, { text:url, width:132, height:132, colorDark:"#27070d", colorLight:"#ffffff", correctLevel:QRCode.CorrectLevel.H });
+  });
+}
+function copyEventRegistrationLink(button) {
+  const input = document.getElementById(button.dataset.copyTarget);
+  if (!input) return;
+  input.select(); input.setSelectionRange(0, input.value.length);
+  const done = () => { const old=button.textContent; button.textContent="COPIED"; setTimeout(()=>button.textContent=old,1500); };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(input.value).then(done).catch(()=>{document.execCommand("copy");done();});
+  } else { document.execCommand("copy"); done(); }
+}
+function downloadEventQr(button) {
+  const box = document.getElementById(button.dataset.qrTarget);
+  if (!box) return;
+  const canvas = box.querySelector("canvas");
+  const img = box.querySelector("img");
+  const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
+  if (!dataUrl) { alert("QR code is still loading. Please try again."); return; }
+  const a=document.createElement("a"); a.href=dataUrl; a.download=(button.dataset.fileName || "event")+"-registration-qr.png"; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* EVENTS */
+async function loadEvents() {
+  const { data, error } = await db
+    .from("events")
+    .select("*")
+    .eq("club_id", currentClub.id)
+    .order("event_date", { ascending: true });
+
+  if (error) throw error;
+  events = data || [];
+
+  $("eventList").innerHTML = events.length ? events.map(event => `
+    <div class="item">
+      <h4>${escapeHTML(event.event_name)}</h4>
+      <p><b>Date:</b> ${escapeHTML(event.event_date || "Not specified")}</p>
+      <p><b>Time:</b> ${escapeHTML(event.event_time || "Not specified")}</p>
+      <p><b>Venue:</b> ${escapeHTML(event.venue || "Not specified")}</p>
+      <p><b>Event category:</b> ${event.event_category === "sangamitra" ? "Sangamitra Event" : "Normal Club Event"}</p>
+      <p><b>Event type:</b> ${escapeHTML(event.event_type || "Not specified")}</p>
+      <p><b>Registration mode:</b> ${escapeHTML(event.registration_mode || "both")}</p>
+      <p><b>Registration deadline:</b> ${event.registration_deadline ? escapeHTML(new Date(event.registration_deadline).toLocaleString("en-IN")) : "Not set"}</p>
+      <p><b>Public visibility:</b> <span class="badge">${event.is_published ? "PUBLISHED" : "UNPUBLISHED"}</span></p>
+      <p><b>Registration:</b> <span class="badge ${event.registration_open ? "status-open" : "status-closed"}">${event.registration_open ? "OPEN" : "CLOSED"}</span></p>
+      <p><b>Form fields:</b> ${Array.isArray(event.registration_form) ? event.registration_form.length : 0}</p>
+      <div class="event-share-tools">
+        <div><label for="event-link-${escapeHTML(event.id)}">Event registration link</label><input class="event-share-link" id="event-link-${escapeHTML(event.id)}" readonly value="${escapeHTML(getEventRegistrationUrl(event))}"></div>
+        <div class="event-share-actions"><button type="button" class="secondary" data-copy-target="event-link-${escapeHTML(event.id)}">COPY EVENT LINK</button><button type="button" class="secondary" data-qr-target="event-qr-${escapeHTML(event.id)}" data-file-name="${escapeHTML(event.event_name || "event").replace(/[^a-zA-Z0-9_-]/g,"-")}">DOWNLOAD QR CODE</button></div>
+        <div class="event-qr-wrap"><div class="event-qr-code" id="event-qr-${escapeHTML(event.id)}" data-event-qr data-event-url="${escapeHTML(getEventRegistrationUrl(event))}"></div><div class="event-share-note">Scan this QR code to open this event's registration page. Share it on posters and social media. The QR/link controls are visible only in this Club Admin dashboard.</div></div>
+      </div>
+      <div class="item-actions">
+        <button class="secondary" onclick="openBuilder('${event.id}')">Registration Form Builder</button>
+        <button class="secondary" onclick="editRules('${event.id}')">Edit Rules</button>
+        <button class="secondary" onclick="togglePublish('${event.id}')">${event.is_published ? "Unpublish Event" : "Publish Event"}</button>
+        <button class="secondary" onclick="toggleRegistration('${event.id}')">${event.registration_open ? "Close Registration" : "Open Registration"}</button>
+        <button class="danger" onclick="deleteEvent('${event.id}')">Delete Event</button>
+      </div>
+    </div>
+  `).join("") : '<p class="empty">No events have been added yet.</p>';
+
+  document.querySelectorAll("[data-copy-target]").forEach(button => button.addEventListener("click", () => copyEventRegistrationLink(button)));
+  document.querySelectorAll("[data-qr-target]").forEach(button => button.addEventListener("click", () => downloadEventQr(button)));
+  renderEventQrCodes();
+
+  const eventOptions =
+    '<option value="">Select an event</option>' +
+    events.map(event =>
+      `<option value="${escapeHTML(event.id)}">${escapeHTML(event.event_name)}</option>`
+    ).join("");
+
+  $("resultEvent").innerHTML =
+    '<option value="">Select your event</option>' +
+    events.map(event =>
+      `<option value="${escapeHTML(event.id)}">${escapeHTML(event.event_name)}</option>`
+    ).join("");
+
+  $("builderEventSelect").innerHTML = eventOptions;
+
+  const registrationSelect = $("registrationEventSelect");
+  if (registrationSelect) {
+    const previousSelection = registrationSelect.value;
+    registrationSelect.innerHTML = eventOptions.replace('Select an event', 'Select an event to view registrations');
+    if (previousSelection && events.some(event => event.id === previousSelection)) {
+      registrationSelect.value = previousSelection;
+    }
+  }
+
+  renderRules();
+}
+
+async function createEvent(event) {
+  event.preventDefault();
+
+  showMessage("eventMessage", "Saving event...");
+
+  const newEvent = {
+    club_id: currentClub.id,
+    event_name: $("eventName").value.trim(),
+    event_date: $("eventDate").value || null,
+    event_time: $("eventTime").value || null,
+    venue: $("eventVenue").value.trim() || null,
+    rules: $("eventRules").value.trim() || null,
+    event_type: $("eventType").value || null,
+    event_category: $("eventCategory").value || "normal",
+    registration_mode: $("eventMode").value || "both",
+    registration_deadline: $("eventRegistrationDeadline").value ? new Date($("eventRegistrationDeadline").value).toISOString() : null,
+    registration_form: [],
+    is_published: false,
+    registration_open: true,
+    status: "draft",
+    created_by: currentUser.id
+  };
+
+  console.log("EVENT DATA:", newEvent);
+
+  const { data, error } = await db
+    .from("events")
+    .insert(newEvent)
+    .select()
+    .single();
+
+  if (error) {
+    console.error("EVENT SAVE ERROR:", error);
+    showMessage("eventMessage", "Could not save event: " + error.message);
+    return;
+  }
+
+  console.log("EVENT SAVED:", data);
+
+  $("eventForm").reset();
+
+  showMessage(
+    "eventMessage",
+    "Event created successfully. Its registration link and QR code are now available below. Configure the registration form before publishing."
+  );
+
+  await loadEvents();
+}
+
+
+/* IMPORT THE ORIGINAL 57 SANGAMITRA'26 EVENTS FOR THIS CLUB
+   Club admins can import only records assigned to their own club.
+   This respects the existing club_id access boundary and prevents
+   one club admin from creating records for another club. */
+async function importMyClubBaseEvents() {
+  const button = $("importBaseEventsButton");
+  const message = $("baseImportMessage");
+  const assigned = SANGAMITRA_BASE_EVENTS.filter(item =>
+    String(item.club || "").trim().toLowerCase() ===
+    String(currentClub.name || "").trim().toLowerCase()
+  );
+
+  if (!assigned.length) {
+    message.textContent = "No original Sangamitra events are assigned to " + currentClub.name + ". The General Event 'Rally' is currently marked To Be Confirmed and must be assigned by Main Admin.";
+    return;
+  }
+
+  if (!confirm(`Import ${assigned.length} original Sangamitra’26 event(s) for ${currentClub.name}? Existing matching events will be skipped.`)) return;
+
+  button.disabled = true;
+  button.textContent = "IMPORTING...";
+  message.textContent = "Checking existing events and importing missing base events...";
+
+  let added = 0;
+  let skipped = 0;
+  const errors = [];
+
+  for (const item of assigned) {
+    const { data: existing, error: checkError } = await db
+      .from("events")
+      .select("id")
+      .eq("club_id", currentClub.id)
+      .eq("event_category", "sangamitra")
+      .eq("event_name", item.name)
+      .limit(1);
+
+    if (checkError) {
+      errors.push(item.name + ": " + checkError.message);
+      continue;
+    }
+
+    if (existing && existing.length) {
+      skipped++;
+      continue;
+    }
+
+    const type = item.category === "on-stage" ? "on_stage" :
+      item.category === "off-stage" ? "off_stage" : "other";
+
+    const rulesText = `Theme: ${item.theme}\nParticipants: ${item.participants}`;
+
+    const record = {
+      club_id: currentClub.id,
+      event_name: item.name,
+      event_date: null,
+      event_time: null,
+      venue: null,
+      rules: rulesText,
+      event_type: type,
+      event_category: "sangamitra",
+      registration_mode: "both",
+      registration_form: [
+        { key: "participant_name", label: "Participant Name", type: "text", required: true, options: [] },
+        { key: "college_id", label: "College ID", type: "text", required: true, options: [] },
+        { key: "phone", label: "Phone Number", type: "tel", required: true, options: [] },
+        { key: "email", label: "Email Address", type: "email", required: false, options: [] }
+      ],
+      is_published: false,
+      registration_open: true,
+      status: "draft",
+      created_by: currentUser.id
+    };
+
+    const { error: insertError } = await db.from("events").insert(record);
+    if (insertError) errors.push(item.name + ": " + insertError.message);
+    else added++;
+  }
+
+  await loadDashboardData();
+  button.disabled = false;
+  button.textContent = "IMPORT MY CLUB'S SANGAMITRA EVENTS";
+
+  message.textContent =
+    `Import finished for ${currentClub.name}. Added: ${added}. Already existed/skipped: ${skipped}.` +
+    (errors.length ? `\nCould not import ${errors.length} event(s):\n${errors.join("\n")}` : "") +
+    "\nImported events are saved as drafts. Configure or confirm their registration forms, then publish them when ready.";
+}
+
+function renderRules() {
+  $("rulesList").innerHTML = events.length ? events.map(event => `
+    <div class="item">
+      <h4>${escapeHTML(event.event_name)}</h4>
+      <p>${escapeHTML(event.rules || "No rules have been added yet.")}</p>
+      <button class="secondary" onclick="editRules('${event.id}')">Edit Rules</button>
+    </div>
+  `).join("") : '<p class="empty">No event rules available.</p>';
+}
+
+async function editRules(eventId) {
+  const event = events.find(item => item.id === eventId);
+  if (!event) return;
+
+  const newRules = prompt("Enter or update rules:", event.rules || "");
+  if (newRules === null) return;
+
+  const { error } = await db.from("events")
+    .update({ rules: newRules })
+    .eq("id", eventId)
+    .eq("club_id", currentClub.id);
+
+  if (error) {
+    alert("Could not update rules: " + error.message);
+    return;
+  }
+
+  await loadEvents();
+}
+window.editRules = editRules;
+
+async function togglePublish(eventId) {
+  const event = events.find(item => item.id === eventId);
+  if (!event) return;
+
+  const next = !event.is_published;
+  const categoryLabel = event.event_category === "sangamitra" ? "Sangamitra Event" : "Normal Club Event";
+  const destination = event.event_category === "sangamitra"
+    ? "the Sangamitra Events page"
+    : "your assigned club page";
+  const confirmation = next
+    ? `Publish this ${categoryLabel}? It is assigned to ${destination}.`
+    : `Unpublish this event from ${destination}?`;
+  if (!confirm(confirmation)) return;
+
+  const { error } = await db.from("events")
+    .update({ is_published: next })
+    .eq("id", eventId)
+    .eq("club_id", currentClub.id);
+
+  if (error) {
+    alert("Could not update event: " + error.message);
+    return;
+  }
+
+  await loadEvents();
+}
+window.togglePublish = togglePublish;
+
+async function toggleRegistration(eventId) {
+  const event = events.find(item => item.id === eventId);
+  if (!event) return;
+
+  const next = !event.registration_open;
+
+  const { error } = await db.from("events")
+    .update({ registration_open: next })
+    .eq("id", eventId)
+    .eq("club_id", currentClub.id);
+
+  if (error) {
+    alert("Could not update registration status: " + error.message);
+    return;
+  }
+
+  await loadEvents();
+}
+window.toggleRegistration = toggleRegistration;
+
+async function deleteEvent(eventId) {
+  const event = events.find(item => item.id === eventId);
+  if (!event) {
+    alert("Event not found. Please refresh the dashboard and try again.");
+    return;
+  }
+
+  const confirmed = confirm(
+    `Are you sure you want to delete "${event.event_name}"?\n\n` +
+    "This action cannot be undone. If registrations or results are linked to this event, Supabase may prevent deletion to protect those records."
+  );
+  if (!confirmed) return;
+
+  const deleteButton = document.querySelector(`button[onclick="deleteEvent('${eventId}')"]`);
+  if (deleteButton) {
+    deleteButton.disabled = true;
+    deleteButton.textContent = "Deleting...";
+  }
+
+  const { error } = await db
+    .from("events")
+    .delete()
+    .eq("id", eventId)
+    .eq("club_id", currentClub.id);
+
+  if (error) {
+    console.error("EVENT DELETE ERROR:", error);
+    if (deleteButton) {
+      deleteButton.disabled = false;
+      deleteButton.textContent = "Delete Event";
+    }
+    alert(
+      "Could not delete this event: " + error.message +
+      "\n\nCheck the events table DELETE permission and RLS policy. If registrations or results are linked, their foreign-key rules may also prevent deletion."
+    );
+    return;
+  }
+
+  if (editingEventId === eventId) {
+    editingEventId = null;
+    $("formBuilder").style.display = "none";
+  }
+
+  alert("Event deleted successfully.");
+  await loadEvents();
+  await loadDashboardData();
+}
+window.deleteEvent = deleteEvent;
+
+/* REGISTRATION FORM BUILDER */
+
+function openBuilder(eventId) {
+  const event = events.find(item => item.id === eventId);
+  if (!event) return;
+
+  editingEventId = eventId;
+  builderFields = Array.isArray(event.registration_form)
+    ? JSON.parse(JSON.stringify(event.registration_form))
+    : [];
+
+  $("builderEventName").textContent = event.event_name;
+  $("builderMode").value = event.registration_mode || "both";
+  $("builderRegistrationOpen").value = String(event.registration_open !== false);
+
+  renderBuilderFields();
+  $("formPreview").style.display = "none";
+  showMessage("builderMessage", "");
+
+  $("builderEventSelect").value = eventId;
+  $("formBuilder").style.display = "block";
+  showPanel("formbuilder");
+  $("formBuilder").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+window.openBuilder = openBuilder;
+
+function addField() {
+  builderFields.push({
+    key: makeKey(),
+    label: "New Field",
+    type: "text",
+    required: false,
+    options: []
+  });
+
+  renderBuilderFields();
+}
+
+function addDefaultFields() {
+  const defaults = [
+    { label: "Participant Name", type: "text", required: true },
+    { label: "College ID", type: "text", required: true },
+    { label: "Phone Number", type: "tel", required: true },
+    { label: "Email Address", type: "email", required: false },
+    { label: "Department", type: "text", required: false },
+    { label: "Year of Study", type: "number", required: false }
+  ];
+
+  defaults.forEach(field => {
+    const exists = builderFields.some(
+      item => item.label.toLowerCase() === field.label.toLowerCase()
+    );
+
+    if (!exists) {
+      builderFields.push({
+        key: makeKey(),
+        label: field.label,
+        type: field.type,
+        required: field.required,
+        options: []
+      });
+    }
+  });
+
+  renderBuilderFields();
+}
+
+const REG_FILE_FORMATS = {
+  image: ["jpg","jpeg","png","gif","webp","bmp","tif","tiff","svg","heic","heif","avif"],
+  video: ["mp4","mov","avi","mkv","webm","m4v","mpg","mpeg","3gp","wmv","flv"],
+  audio: ["mp3","wav","m4a","aac","ogg","opus","flac","wma","aiff"],
+  document: ["pdf","doc","docx","xls","xlsx","ppt","pptx","txt","rtf","csv","odt","ods","odp","zip","7z"]
+};
+function normalizedFileCategories(field) {
+  const saved = Array.isArray(field.file_categories) ? field.file_categories : (field.file_category ? [field.file_category] : []);
+  return saved.filter(category => Object.prototype.hasOwnProperty.call(REG_FILE_FORMATS, category));
+}
+function renderFileUploadBuilderOptions(field, index) {
+  const selected = normalizedFileCategories(field);
+  const formats = field.file_formats || {};
+  return `<div class="wide file-builder-options">
+    <label>Allowed file categories (select one or more)</label>
+    <div class="file-category-choices">${["image","video","audio","document"].map(category => `
+      <label class="file-category-choice"><input type="checkbox" ${selected.includes(category)?"checked":""} onchange="toggleBuilderFileCategory(${index},'${category}',this.checked)"> ${({image:"Photo / Image",video:"Video",audio:"Audio",document:"Documents"})[category]}</label>`).join("")}</div>
+    ${selected.map(category => {
+      const chosen = Array.isArray(formats[category]) ? formats[category] : ["*"];
+      const all = chosen.includes("*");
+      return `<div class="file-format-group"><strong>${({image:"Photo / Image",video:"Video",audio:"Audio",document:"Documents"})[category]} formats</strong>
+        <label class="file-all-formats"><input type="checkbox" ${all?"checked":""} onchange="toggleBuilderAllFormats(${index},'${category}',this.checked)"> All ${category} formats</label>
+        <select multiple size="${Math.min(5,REG_FILE_FORMATS[category].length)}" ${all?"disabled":""} onchange="updateBuilderFileFormats(${index},'${category}',this)">
+          ${REG_FILE_FORMATS[category].map(ext=>`<option value="${ext}" ${!all&&chosen.includes(ext)?"selected":""}>.${ext}</option>`).join("")}
+        </select><small class="file-category-help">Hold Ctrl (Windows) to select multiple formats. Choose “All ${category} formats” to allow every listed format.</small>
+        <small class="file-category-help" id="builderFileSelection_${index}_${category}">${builderFileFormatSummary(field,category)}</small>
+      </div>`;
+    }).join("")}
+    <small class="file-category-help">Maximum file size by category: Photos / Images 50 MB · Videos 2 GB · Documents 1 GB · Audio 200 MB. The limit is checked against the uploaded file type.</small>
+  </div>`;
+}
+function toggleBuilderFileCategory(index, category, checked) {
+  const field=builderFields[index]; if(!field)return;
+  const selected=normalizedFileCategories(field);
+  field.file_categories=checked?[...new Set([...selected,category])]:selected.filter(item=>item!==category);
+  if(!field.file_categories.length)field.file_formats={};
+  else {
+    field.file_formats=field.file_formats||{};
+    if(checked&&!Array.isArray(field.file_formats[category]))field.file_formats[category]=["*"];
+    if(!checked)delete field.file_formats[category];
+  }
+  renderBuilderFields();
+}
+function toggleBuilderAllFormats(index, category, checked) {
+  const field=builderFields[index];if(!field)return;
+  field.file_formats=field.file_formats||{};field.file_formats[category]=checked?["*"]:[];
+  renderBuilderFields();
+}
+function updateBuilderFileFormats(index, category, select) {
+  const field=builderFields[index];
+  if(!field)return;
+  field.file_formats=field.file_formats||{};
+  field.file_formats[category]=[...select.selectedOptions].map(option=>option.value);
+  // Do not re-render the builder here: re-rendering on every change closes
+  // the multi-select and prevents users from selecting several formats.
+  const status=document.getElementById("builderFileSelection_"+index+"_"+category);
+  if(status) status.textContent=builderFileFormatSummary(field,category);
+}
+function builderFileFormatSummary(field,category){
+  const chosen=Array.isArray(field.file_formats?.[category])?field.file_formats[category]:["*"];
+  return chosen.includes("*")?"All formats selected":(chosen.length?"Selected formats: "+chosen.map(ext=>"."+ext).join(", "):"No formats selected");
+}
+function builderFileCategoryLabel(category){
+  return ({image:"Photo / Image",video:"Video",audio:"Audio",document:"Documents"})[category]||category;
+}
+function renderBuilderFields() {
+  $("builderFields").innerHTML = builderFields.length
+    ? builderFields.map((field, index) => `
+      <div class="builder-field">
+        <div class="builder-grid">
+          <div>
+            <label>Field Label</label>
+            <input
+              type="text"
+              value="${escapeHTML(field.label)}"
+              onchange="updateBuilderField(${index},'label',this.value)"
+              placeholder="Enter field name">
+          </div>
+
+          <div>
+            <label>Field Type</label>
+            <select onchange="updateBuilderField(${index},'type',this.value)">
+              ${["text","number","email","tel","date","dropdown","textarea","file"].map(type =>
+                `<option value="${type}" ${field.type === type ? "selected" : ""}>${type.toUpperCase()}</option>`
+              ).join("")}
+            </select>
+          </div>
+
+          <div>
+            <label>Requirement</label>
+            <select onchange="updateBuilderField(${index},'required',this.value === 'true')">
+              <option value="false" ${!field.required ? "selected" : ""}>Optional</option>
+              <option value="true" ${field.required ? "selected" : ""}>Required</option>
+            </select>
+          </div>
+
+          ${field.type === "dropdown" ? `
+            <div class="wide">
+              <label>Dropdown Options (separate with commas)</label>
+              <input
+                type="text"
+                value="${escapeHTML((field.options || []).join(", "))}"
+                onchange="updateBuilderOptions(${index},this.value)"
+                placeholder="Example: Agriculture, Horticulture, Engineering">
+            </div>
+          ` : ""}
+
+          ${field.type === "file" ? renderFileUploadBuilderOptions(field, index) : ""}
+
+          <div class="wide field-actions">
+            <span class="badge">${field.required ? "REQUIRED" : "OPTIONAL"}</span>
+            <button class="danger" type="button" onclick="removeBuilderField(${index})">REMOVE FIELD</button>
+          </div>
+        </div>
+      </div>
+    `).join("")
+    : '<p class="empty">No fields added. Click ADD NEW FIELD.</p>';
+}
+
+function updateBuilderField(index, property, value) {
+  if (!builderFields[index]) return;
+
+  builderFields[index][property] = value;
+
+  if (property === "type" && value !== "dropdown") {
+    builderFields[index].options = [];
+  }
+  if (property === "type" && value === "file" && !Array.isArray(builderFields[index].file_categories)) {
+    builderFields[index].file_categories = ["document"];
+    builderFields[index].file_formats = { document: ["*"] };
+  }
+
+  renderBuilderFields();
+}
+window.updateBuilderField = updateBuilderField;
+
+function updateBuilderOptions(index, value) {
+  if (!builderFields[index]) return;
+
+  builderFields[index].options = value
+    .split(",")
+    .map(option => option.trim())
+    .filter(Boolean);
+}
+window.updateBuilderOptions = updateBuilderOptions;
+
+function removeBuilderField(index) {
+  if (!confirm("Remove this registration field?")) return;
+
+  builderFields.splice(index, 1);
+  renderBuilderFields();
+}
+window.removeBuilderField = removeBuilderField;
+
+function getRegistrationFileAccept(field) {
+  const formats = {
+    image: {"*":"image/*",jpg:".jpg",jpeg:".jpeg",png:".png",gif:".gif",webp:".webp",bmp:".bmp",tif:".tif",tiff:".tiff",svg:".svg",heic:".heic",heif:".heif",avif:".avif"},
+    video: {"*":"video/*",mp4:".mp4",mov:".mov",avi:".avi",mkv:".mkv",webm:".webm",m4v:".m4v",mpg:".mpg",mpeg:".mpeg","3gp":".3gp",wmv:".wmv",flv:".flv"},
+    audio: {"*":"audio/*",mp3:".mp3",wav:".wav",m4a:".m4a",aac:".aac",ogg:".ogg",opus:".opus",flac:".flac",wma:".wma",aiff:".aiff"},
+    document: {"*":".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,.csv,.odt,.ods,.odp,.zip,.7z",pdf:".pdf",doc:".doc",docx:".docx",xls:".xls",xlsx:".xlsx",ppt:".ppt",pptx:".pptx",txt:".txt",rtf:".rtf",csv:".csv",odt:".odt",ods:".ods",odp:".odp",zip:".zip","7z":".7z"}
+  };
+  const categories=normalizedFileCategories(field);const accepts=[];
+  categories.forEach(category=>{
+    const selected=Array.isArray(field.file_formats?.[category])?field.file_formats[category]:["*"];
+    selected.forEach(ext=>{if(formats[category]?.[ext])accepts.push(formats[category][ext]);});
+  });
+  return [...new Set(accepts)].join(",") || ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,.csv";
+}
+
+function previewForm() {
+  $("formPreview").style.display = "block";
+
+  $("previewContent").innerHTML = builderFields.length
+    ? builderFields.map(field => {
+        let control = "";
+
+        if (field.type === "dropdown") {
+          control = `
+            <select disabled>
+              <option>Select an option</option>
+              ${(field.options || []).map(option =>
+                `<option>${escapeHTML(option)}</option>`
+              ).join("")}
+            </select>`;
+        } else if (field.type === "textarea") {
+          control = `<textarea disabled placeholder="${escapeHTML(field.label)}"></textarea>`;
+        } else if (field.type === "file") {
+          const categories = normalizedFileCategories(field);
+          const categoryText = categories.map(builderFileCategoryLabel).join(", ") || "None selected";
+          const formatText = categories.map(category => {
+            const chosen = Array.isArray(field.file_formats?.[category]) ? field.file_formats[category] : ["*"];
+            return builderFileCategoryLabel(category) + ": " + (chosen.includes("*") ? "All formats" : chosen.map(ext => "." + ext).join(", ") || "No formats selected");
+          }).join("; ");
+          control = `<input type="file" accept="${getRegistrationFileAccept(field)}" disabled><small><b>Allowed categories:</b> ${escapeHTML(categoryText)}<br><b>Allowed formats:</b> ${escapeHTML(formatText || "None selected")}<br>Size limits: Photo 50 MB, Video 2 GB, Document 1 GB, Audio 200 MB</small>`;
+        } else {
+          control = `<input type="${field.type}" disabled placeholder="${escapeHTML(field.label)}">`;
+        }
+
+        return `
+          <div class="preview-field">
+            <label>${escapeHTML(field.label)} ${field.required ? "*" : "(Optional)"}</label>
+            ${control}
+          </div>`;
+      }).join("")
+    : "<p>No fields to preview.</p>";
+
+  $("formPreview").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function saveRegistrationForm() {
+  if (!editingEventId) return;
+
+  if (builderFields.some(field => !String(field.label || "").trim())) {
+    showMessage("builderMessage", "Every field must have a label.");
+    return;
+  }
+
+  if (builderFields.some(field =>
+    field.type === "dropdown" && (!field.options || !field.options.length)
+  )) {
+    showMessage("builderMessage", "Please add at least one option to every dropdown field.");
+    return;
+  }
+
+  if (builderFields.some(field => field.type === "file" && (!normalizedFileCategories(field).length || normalizedFileCategories(field).some(category => !Array.isArray(field.file_formats?.[category]) || !field.file_formats[category].length)))) {
+    showMessage("builderMessage", "For every File Upload field, select at least one category and at least one format (or choose All Formats).");
+    return;
+  }
+
+  showMessage("builderMessage", "Saving registration form...");
+
+  const updateData = {
+    registration_form: builderFields,
+    registration_mode: $("builderMode").value,
+    registration_open: $("builderRegistrationOpen").value === "true"
+  };
+
+  const { error } = await db.from("events")
+    .update(updateData)
+    .eq("id", editingEventId)
+    .eq("club_id", currentClub.id);
+
+  if (error) {
+    showMessage("builderMessage", "Could not save form: " + error.message);
+    return;
+  }
+
+  showMessage("builderMessage", "Registration form saved successfully.");
+
+  await loadEvents();
+  const refreshedEvent = events.find(item => item.id === editingEventId);
+  if (refreshedEvent) {
+    builderFields = Array.isArray(refreshedEvent.registration_form)
+      ? JSON.parse(JSON.stringify(refreshedEvent.registration_form)) : [];
+    renderBuilderFields();
+  }
+}
+
+function closeBuilder() {
+  $("formBuilder").style.display = "none";
+  $("formPreview").style.display = "none";
+  editingEventId = null;
+  builderFields = [];
+  showPanel("formbuilder");
+}
+
+/* HOUSES — uses the actual house_name column */
+async function loadHouses() {
+  const { data, error } = await db
+    .from("houses")
+    .select("id, house_name")
+    .order("house_name");
+
+  if (error) throw error;
+
+  houses = data || [];
+
+  $("resultHouse").innerHTML =
+    '<option value="">Select house</option>' +
+    houses.map(house =>
+      `<option value="${escapeHTML(house.id)}">${escapeHTML(house.house_name)}</option>`
+    ).join("");
+}
+
+/* EVENT-WISE REGISTRATIONS */
+function getRegistrationFields(event) {
+  const fields = Array.isArray(event?.registration_form) ? event.registration_form : [];
+  if (fields.length) return fields;
+  return [
+    { key: "fallback_participant_name", label: "Participant Name" },
+    { key: "fallback_college_id", label: "College ID" },
+    { key: "fallback_phone", label: "Phone Number" },
+    { key: "fallback_email", label: "Email Address" },
+    { key: "fallback_team_name", label: "Team Name" }
+  ];
+}
+
+function getRegistrationFieldValue(registration, field) {
+  const custom = registration.custom_data || {};
+  if (field.key && Object.prototype.hasOwnProperty.call(custom, field.key)) {
+    return custom[field.key];
+  }
+  const label = String(field.label || "").trim().toLowerCase().replace(/[_-]+/g, " ");
+  const map = {
+    "participant name": registration.participant_name,
+    "name": registration.participant_name,
+    "student name": registration.participant_name,
+    "team leader name": registration.participant_name,
+    "college id": registration.college_id,
+    "college name": registration.college_id,
+    "roll number": registration.college_id,
+    "registration number": registration.college_id,
+    "phone": registration.phone,
+    "phone number": registration.phone,
+    "mobile": registration.phone,
+    "mobile number": registration.phone,
+    "email": registration.email,
+    "email address": registration.email,
+    "team name": registration.team_name,
+    "participant count": registration.participant_count,
+    "number of participants": registration.participant_count,
+    "team size": registration.participant_count
+  };
+  return map[label] ?? "";
+}
+
+function findIdCardField(event) {
+  return getRegistrationFields(event).find(field => {
+    const label = String(field.label || field.name || field.key || "").toLowerCase().replace(/[_-]+/g, " ");
+    return field.type === "file" && /(id card|identity card|student id|college id card|institution id)/i.test(label);
+  }) || null;
+}
+
+function getIdCardUpload(registration, event) {
+  const field = findIdCardField(event);
+  if (!field) return null;
+  const value = getRegistrationFieldValue(registration, field);
+  return value && typeof value === "object" && value.path ? value : null;
+}
+
+function idCardStatusMarkup(registration, event) {
+  if (!getIdCardUpload(registration, event)) return '<span class="status-badge">Not uploaded</span>';
+  const status = String(registration.id_card_status || "pending").toLowerCase();
+  const label = status === "verified" ? "VERIFIED" : status === "rejected" ? "REJECTED" : "PENDING";
+  const color = status === "verified" ? "#16834a" : status === "rejected" ? "#b42318" : "#a16207";
+  return `<span style="display:inline-block;padding:5px 9px;border-radius:20px;background:${color}18;color:${color};font-weight:700;font-size:12px">${label}</span>`;
+}
+
+async function setIdCardVerification(registrationId, nextStatus) {
+  const registration = registrations.find(row => String(row.id) === String(registrationId));
+  if (!registration) return alert("Registration not found. Please refresh the registrations.");
+  const event = events.find(row => row.id === registration.event_id);
+  if (!getIdCardUpload(registration, event)) return alert("No ID card file was uploaded for this registration.");
+
+  let remarks = "";
+  if (nextStatus === "rejected") {
+    remarks = (prompt("Enter the reason for rejecting this ID card (optional):", registration.id_card_remarks || "") || "").trim();
+  }
+  const payload = {
+    id_card_status: nextStatus,
+    id_card_verified_by: nextStatus === "pending" ? null : currentUser?.id || null,
+    id_card_verified_at: nextStatus === "pending" ? null : new Date().toISOString(),
+    id_card_remarks: nextStatus === "rejected" ? (remarks || null) : null
+  };
+  const { error } = await db.from("registrations").update(payload).eq("id", registration.id);
+  if (error) {
+    console.error("ID card verification update failed:", error);
+    alert("Unable to update ID card verification. Check the SQL/RLS setup: " + error.message);
+    return;
+  }
+  Object.assign(registration, payload);
+  await renderEventRegistrations();
+}
+
+async function renderEventRegistrations() {
+  const eventId = $("registrationEventSelect")?.value || "";
+  const event = events.find(item => item.id === eventId);
+  const head = $("registrationTableHead");
+  const body = $("registrationRows");
+  const summary = $("registrationEventSummary");
+
+  if (!event) {
+    head.innerHTML = '<tr><th>Registration details</th></tr>';
+    body.innerHTML = '<tr><td>Please select an event above. Registrations for different events are kept separate.</td></tr>';
+    summary.textContent = "";
+    return;
+  }
+
+  const eventRegistrations = registrations.filter(row => row.event_id === event.id);
+  const fields = getRegistrationFields(event);
+  const columns = [
+    ...fields.map(field => ({ label: field.label || "Untitled field", field })),
+    { label: "Registration Type", extra: "registration_type" },
+    { label: "Participant Count", extra: "participant_count" },
+    { label: "Status", extra: "status" },
+    { label: "ID Card Verification", extra: "id_card_verification" },
+    { label: "Registered At", extra: "created_at" },
+    { label: "Action", extra: "delete_action" }
+  ];
+
+  head.innerHTML = "<tr>" + columns.map(column => `<th>${escapeHTML(column.label)}</th>`).join("") + "</tr>";
+  summary.textContent = `${event.event_name}: ${eventRegistrations.length} registration(s) received. These records remain saved for this event.`;
+
+  if (!eventRegistrations.length) {
+    body.innerHTML = `<tr><td colspan="${columns.length}">No registrations received for ${escapeHTML(event.event_name)} yet.</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = '<tr><td colspan="' + columns.length + '">Preparing registration details...</td></tr>';
+
+  const rowsHtml = await Promise.all(eventRegistrations.map(async registration => {
+    const cells = await Promise.all(columns.map(async column => {
+      let value = column.field
+        ? getRegistrationFieldValue(registration, column.field)
+        : registration[column.extra];
+
+      if (column.extra === "id_card_verification") {
+        const upload = getIdCardUpload(registration, event);
+        if (!upload) return '<td><span style="color:#777">No ID card uploaded</span></td>';
+        const status = String(registration.id_card_status || "pending").toLowerCase();
+        const { data: signedData, error: signedError } = await db.storage
+          .from(upload.bucket || "event-registration-files")
+          .createSignedUrl(upload.path, 3600);
+        const viewLink = !signedError && signedData?.signedUrl
+          ? `<a class="registration-file-link" href="${escapeHTML(signedData.signedUrl)}" target="_blank" rel="noopener">View ID card</a>`
+          : '<span>File link unavailable</span>';
+        const actionButtons = status === "verified"
+          ? `<button type="button" class="secondary" onclick="setIdCardVerification('${escapeHTML(registration.id)}','pending')">Reset</button>`
+          : `<button type="button" class="primary" onclick="setIdCardVerification('${escapeHTML(registration.id)}','verified')">Verify</button> <button type="button" class="danger" onclick="setIdCardVerification('${escapeHTML(registration.id)}','rejected')">Reject</button>`;
+        const remark = registration.id_card_remarks ? `<small style="display:block;margin-top:5px">${escapeHTML(registration.id_card_remarks)}</small>` : "";
+        return `<td>${viewLink}<div style="margin:7px 0">${idCardStatusMarkup(registration,event)}</div>${actionButtons}${remark}</td>`;
+      }
+
+      if (column.extra === "delete_action") {
+        return `<td><button type="button" class="danger" onclick="deleteClubRegistration('${escapeHTML(registration.id)}')">DELETE</button></td>`;
+      }
+      if (column.extra === "created_at" && value) {
+        value = new Date(value).toLocaleString();
+      }
+
+      if (column.field?.type === "file" && value && typeof value === "object" && value.path) {
+        const fileName = value.file_name || "Uploaded file";
+        const { data, error } = await db.storage
+          .from(value.bucket || "event-registration-files")
+          .createSignedUrl(value.path, 3600);
+
+        if (!error && data?.signedUrl) {
+          return `<td><a class="registration-file-link" href="${escapeHTML(data.signedUrl)}" target="_blank" rel="noopener"><i class="fa-solid fa-file-arrow-down"></i>${escapeHTML(fileName)}</a></td>`;
+        }
+        return `<td>${escapeHTML(fileName)} <small>(File link unavailable — check Storage SELECT policy)</small></td>`;
+      }
+
+      if (value && typeof value === "object") {
+        value = value.file_name || JSON.stringify(value);
+      }
+      return `<td>${escapeHTML(value ?? "")}</td>`;
+    }));
+    return `<tr>${cells.join("")}</tr>`;
+  }));
+
+  body.innerHTML = rowsHtml.join("");
+}
+async function deleteClubRegistration(registrationId) {
+  const row = registrations.find(item => String(item.id) === String(registrationId));
+  if (!row || !events.some(event => event.id === row.event_id)) return alert("Registration not found in your club.");
+  if (!confirm("Delete this submitted event registration permanently? This cannot be undone.")) return;
+  const { error } = await db.from("registrations").delete().eq("id", row.id);
+  if (error) { console.error(error); return alert("Could not delete registration: " + error.message + "\nCheck the club-admin DELETE RLS policy in the supplied SQL."); }
+  registrations = registrations.filter(item => String(item.id) !== String(row.id));
+  renderEventRegistrations();
+  alert("Registration deleted.");
+}
+
+async function loadRegistrations() {
+  if (!events.length) {
+    registrations = [];
+    renderEventRegistrations();
+    return;
+  }
+
+  const eventIds = events.map(event => event.id);
+  const { data, error } = await db
+    .from("registrations")
+    .select("*")
+    .in("event_id", eventIds)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  registrations = data || [];
+  renderEventRegistrations();
+}
+
+/* CSV EXPORT: EXPORT ONLY THE SELECTED EVENT */
+function exportRegistrations() {
+  const eventId = $("registrationEventSelect")?.value || "";
+  const event = events.find(item => item.id === eventId);
+  if (!event) {
+    alert("Please select an event first.");
+    return;
+  }
+
+  const eventRegistrations = registrations.filter(row => row.event_id === event.id);
+  if (!eventRegistrations.length) {
+    alert("There are no registrations for this event yet.");
+    return;
+  }
+
+  const fields = getRegistrationFields(event);
+  const headers = [
+    ...fields.map(field => field.label || "Untitled field"),
+    "Registration Type", "Participant Count", "Status", "Registered At"
+  ];
+  const rows = eventRegistrations.map(registration => [
+    ...fields.map(field => {
+      const value = getRegistrationFieldValue(registration, field);
+      return value && typeof value === "object" ? (value.file_name || value.path || "") : value;
+    }),
+    registration.registration_type,
+    registration.participant_count,
+    registration.status,
+    registration.created_at ? new Date(registration.created_at).toLocaleString() : ""
+  ]);
+
+  const csvCell = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+  const csv = [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${event.event_name.replace(/[^a-z0-9_-]+/gi, "-")}-registrations.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/* RESULT PARTICIPANT INPUTS */
+function renderParticipantInputs(items) {
+  const list = Array.isArray(items) && items.length ? items : [{}];
+  $("resultParticipants").innerHTML = list.map((person, index) => `
+    <div class="participant-row" data-participant-row>
+      <div class="field-actions"><h5>${$("resultType").value === "team" ? `Team Member ${index+1}` : "Participant"}</h5>${index > 0 ? '<button type="button" class="danger" onclick="this.parentElement.parentElement.remove()">REMOVE</button>' : ""}</div>
+      <div class="form-grid">
+        <div class="field"><label>Name (Optional)</label><input data-person="name" value="${escapeHTML(person.name || "")}" placeholder="Student name"></div>
+        <div class="field"><label>ID No. (Optional)</label><input data-person="id_no" value="${escapeHTML(person.id_no || "")}" placeholder="Student ID number"></div>
+        <div class="field"><label>Year (Optional)</label><input data-person="year" value="${escapeHTML(person.year || "")}" placeholder="e.g. II Year"></div>
+        <div class="field"><label>Department (Optional)</label><input data-person="department" value="${escapeHTML(person.department || "")}" placeholder="Department / Course"></div>
+      </div>
+    </div>`).join("");
+}
+function collectParticipantDetails() {
+  return [...document.querySelectorAll("#resultParticipants [data-participant-row]")].map(row => ({
+    name: row.querySelector('[data-person="name"]').value.trim(),
+    id_no: row.querySelector('[data-person="id_no"]').value.trim(),
+    year: row.querySelector('[data-person="year"]').value.trim(),
+    department: row.querySelector('[data-person="department"]').value.trim()
+  })).filter(person => person.name || person.id_no || person.year || person.department);
+}
+function updateParticipantLabels() {
+  const team = $("resultType").value === "team";
+  let rows = [...document.querySelectorAll("#resultParticipants [data-participant-row]")];
+  if (!team && rows.length > 1) {
+    rows.slice(1).forEach(row => row.remove());
+    rows = [...document.querySelectorAll("#resultParticipants [data-participant-row]")];
+  }
+  rows.forEach((row, index) => {
+    const heading = row.querySelector("h5");
+    if (heading) heading.textContent = team ? `Team Member ${index+1}` : "Participant";
+    const remove = row.querySelector(".danger");
+    if (!team && remove) remove.remove();
+  });
+  $("addParticipantButton").hidden = !team;
+}
+$("resultType").addEventListener("change", () => { updateParticipantLabels(); });
+$("addParticipantButton").addEventListener("click", () => {
+  const people = collectParticipantDetails();
+  people.push({});
+  renderParticipantInputs(people);
+  updateParticipantLabels();
+});
+renderParticipantInputs([{}]);
+updateParticipantLabels();
+
+/* RESULTS */
+async function loadResults() {
+  if (!events.length) {
+    $("resultList").innerHTML = '<p class="empty">No events available.</p>';
+    results = [];
+    return;
+  }
+
+  const eventIds = events.map(event => event.id);
+
+  const { data, error } = await db
+    .from("results")
+    .select("*")
+    .in("event_id", eventIds)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  results = data || [];
+
+  const eventNames = {};
+  events.forEach(event => {
+    eventNames[event.id] = event.event_name;
+  });
+
+  const houseNames = {};
+  houses.forEach(house => {
+    houseNames[house.id] = house.house_name;
+  });
+
+  $("resultList").innerHTML = results.length
+    ? results.map(result => `
+      <div class="item">
+        <h4>${escapeHTML(eventNames[result.event_id] || "Event")}</h4>
+        <p><b>Type:</b> ${escapeHTML(result.result_type || "individual")}</p>
+        ${(Array.isArray(result.participant_details) ? result.participant_details : []).map((person, i) => `<p><b>${escapeHTML((result.result_type || "individual") === "team" ? `Member ${i+1}` : "Participant")}:</b> ${escapeHTML(person.name || "")} ${person.id_no ? `| ID: ${escapeHTML(person.id_no)}` : ""} ${person.year ? `| Year: ${escapeHTML(person.year)}` : ""} ${person.department ? `| Department: ${escapeHTML(person.department)}` : ""}</p>`).join("")}
+        <p><b>House:</b> ${escapeHTML(houseNames[result.house_id] || "Not specified")}</p>
+        <p><b>Position:</b> ${escapeHTML(result.position)}</p>
+        <p><b>Points:</b> ${result.points === null || result.points === undefined || result.points === "" ? "Not specified" : escapeHTML(result.points)}</p>
+        <p><b>Remarks:</b> ${escapeHTML(result.remarks || "")}</p>
+        <p><b>Approval:</b> ${escapeHTML(result.approval_status || "pending")}</p>
+        ${String(result.approval_status || "pending").toLowerCase() === "pending" && result.submitted_by === currentUser.id ? `
+          <div class="item-actions">
+            <button type="button" class="secondary" onclick="editResult('${result.id}')">EDIT RESULT</button>
+            <button type="button" class="danger" onclick="deleteResult('${result.id}')">DELETE RESULT</button>
+          </div>` : `<p class="small-note">${String(result.approval_status || "pending").toLowerCase() === "pending" ? "Only the account that submitted this result can edit or delete it." : "This result has been reviewed and can no longer be edited here."}</p>`}
+      </div>
+    `).join("")
+    : '<p class="empty">No results submitted yet.</p>';
+}
+
+async function editResult(resultId) {
+  const result = results.find(item => String(item.id) === String(resultId));
+  if (!result) return;
+  if (result.submitted_by !== currentUser.id || String(result.approval_status || "pending").toLowerCase() !== "pending") {
+    alert("Only your own pending results can be edited.");
+    return;
+  }
+  $("editingResultId").value = result.id;
+  $("resultEvent").value = result.event_id;
+  $("resultHouse").value = result.house_id || "";
+  $("resultPosition").value = String(result.position);
+  $("resultPoints").value = result.points ?? "";
+  $("resultType").value = result.result_type || "individual";
+  renderParticipantInputs(Array.isArray(result.participant_details) ? result.participant_details : []);
+  $("resultRemarks").value = result.remarks || "";
+  $("saveResultButton").textContent = "SAVE RESULT CHANGES";
+  $("cancelResultEditButton").hidden = false;
+  showMessage("resultMessage", "Editing this pending result. Save your changes when finished.");
+  $("resultForm").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function cancelResultEdit() {
+  $("resultForm").reset();
+  renderParticipantInputs([{}]);
+  $("editingResultId").value = "";
+  $("saveResultButton").textContent = "SUBMIT RESULT FOR APPROVAL";
+  $("cancelResultEditButton").hidden = true;
+  showMessage("resultMessage", "Edit cancelled.");
+}
+
+async function deleteResult(resultId) {
+  const result = results.find(item => String(item.id) === String(resultId));
+  if (!result) return;
+  if (result.submitted_by !== currentUser.id || String(result.approval_status || "pending").toLowerCase() !== "pending") {
+    alert("Only your own pending results can be deleted.");
+    return;
+  }
+  if (!confirm("Delete this pending result? This action cannot be undone.")) return;
+  const { error } = await db.from("results").delete().eq("id", resultId).eq("submitted_by", currentUser.id).eq("approval_status", "pending");
+  if (error) {
+    alert("Could not delete result: " + error.message + ". Check the Results table RLS policies.");
+    return;
+  }
+  if ($("editingResultId").value === String(resultId)) cancelResultEdit();
+  await loadResults();
+}
+
+async function submitResult(event) {
+  event.preventDefault();
+
+  const editingId = $("editingResultId").value;
+  const result = {
+    event_id: $("resultEvent").value,
+    house_id: $("resultHouse").value || null,
+    position: Number($("resultPosition").value),
+    points: $("resultPoints").value === "" ? null : Number($("resultPoints").value),
+    result_type: $("resultType").value,
+    participant_details: collectParticipantDetails(),
+    remarks: $("resultRemarks").value.trim()
+  };
+
+  showMessage("resultMessage", editingId ? "Saving result changes..." : "Submitting result...");
+
+  let response;
+  if (editingId) {
+    response = await db.from("results").update(result)
+      .eq("id", editingId)
+      .eq("submitted_by", currentUser.id)
+      .eq("approval_status", "pending");
+  } else {
+    response = await db.from("results").insert({
+      ...result,
+      submitted_by: currentUser.id,
+      approval_status: "pending"
+    });
+  }
+
+  if (response.error) {
+    showMessage("resultMessage", "Could not save result: " + response.error.message + ". Check the Results table RLS policies.");
+    return;
+  }
+
+  $("resultForm").reset();
+  renderParticipantInputs([{}]);
+  $("editingResultId").value = "";
+  $("saveResultButton").textContent = "SUBMIT RESULT FOR APPROVAL";
+  $("cancelResultEditButton").hidden = true;
+  showMessage("resultMessage", editingId ? "Result updated successfully. It remains pending Main Admin approval." : "Result submitted for Main Admin approval.");
+  await loadResults();
+}
+
+/* BUTTON ACTIONS */
+
+$("addFieldButton").addEventListener("click", addField);
+
+$("addDefaultsButton").addEventListener("click", addDefaultFields);
+
+$("previewButton").addEventListener("click", previewForm);
+
+$("saveFormButton").addEventListener("click", saveRegistrationForm);
+
+$("closeBuilderButton").addEventListener("click", closeBuilder);
+
+$("openSelectedBuilderButton").addEventListener("click", () => {
+  const eventId = $("builderEventSelect").value;
+  if (!eventId) {
+    showMessage("builderSelectMessage", "Please select an event first.");
+    return;
+  }
+  showMessage("builderSelectMessage", "");
+  openBuilder(eventId);
+});
+
+$("exportButton").addEventListener("click", exportRegistrations);
+$("registrationEventSelect").addEventListener("change", renderEventRegistrations);
+
+$("eventForm").addEventListener("submit", createEvent);
+$("importBaseEventsButton").addEventListener("click", importMyClubBaseEvents);
+
+$("resultForm").addEventListener("submit", submitResult);
+
+/* LOGOUT */
+
+$("logoutButton").addEventListener("click", async () => {
+  await db.auth.signOut();
+  window.location.replace("login.html");
+});
+
+/* LOAD ALL DASHBOARD INFORMATION */
+
+async function loadDashboardData() {
+  try {
+    await loadHouses();
+    await loadEvents();
+    await loadRegistrations();
+    await loadResults();
+  } catch (error) {
+    console.error("Dashboard loading error:", error);
+
+    alert(
+      "Some dashboard information could not be loaded: " +
+      error.message +
+      ". Check table permissions and column names in Supabase."
+    );
+  }
+}
+
+/* START DASHBOARD */
+
+(async function startDashboard() {
+  try {
+    const valid = await verifySession();
+
+    if (valid) {
+      await loadDashboardData();
+      await loadClubNotifications();
+    }
+  } catch (error) {
+    console.error("Dashboard startup error:", error);
+    alert("Dashboard could not start: " + error.message);
+  }
+})();
+
+
+/* TATLER BOOK DETAILS — isolated to Tatler Club Admin */
+let tatlerFields = [];
+let tatlerSubmissions = [];
+let tatlerDepartments = [];
+const TATLER_TABLE = "tatler_book_submissions";
+const TATLER_FIELDS_TABLE = "tatler_book_form_fields";
+const TATLER_SETTINGS_TABLE = "tatler_book_settings";
+let tatlerBookSettings = { is_visible: true, registration_open: true };
+function isTatlerClub(){return String(currentClub?.name||"").trim().toLowerCase()==="tatler club";}
+function defaultTatlerFields(){return [
+ {key:"student_name",label:"Student Name",type:"text",required:true,options:[]},
+ {key:"register_number",label:"Register Number / ID",type:"text",required:true,options:[]},
+ {key:"department",label:"Department",type:"select",required:true,options:[]},
+ {key:"photo",label:"Student Photograph",type:"photo",required:true,options:[]}
+];}
+function renderTatlerFields(){const root=$("tatlerFieldsEditor");if(!root)return;root.innerHTML=tatlerFields.map((f,i)=>`<div class="item" style="display:grid;grid-template-columns:1fr 130px 100px;gap:8px;align-items:end;margin:8px 0"><div class="field"><label>Field label</label><input data-tf="label" data-i="${i}" value="${escapeHTML(f.label||"")}"></div><div class="field"><label>Type</label><select data-tf="type" data-i="${i}">${["text","number","email","tel","date","select","textarea","photo"].map(t=>`<option ${f.type===t?"selected":""} value="${t}">${t}</option>`).join("")}</select></div><div class="field"><label>Required</label><select data-tf="required" data-i="${i}"><option value="true" ${f.required?"selected":""}>Yes</option><option value="false" ${!f.required?"selected":""}>No</option></select></div><div class="field" style="grid-column:1/3"><label>Dropdown options (comma separated)</label><input data-tf="options" data-i="${i}" value="${escapeHTML((f.options||[]).join(", "))}" ${f.type!=="select"?"disabled":""}></div><div style="display:flex;gap:5px"><button type="button" class="secondary" onclick="moveTatlerField(${i},-1)">↑</button><button type="button" class="secondary" onclick="moveTatlerField(${i},1)">↓</button><button type="button" class="secondary" onclick="removeTatlerField(${i})">✕</button></div></div>`).join("");root.querySelectorAll("[data-tf]").forEach(el=>el.addEventListener("change",()=>{const f=tatlerFields[Number(el.dataset.i)],k=el.dataset.tf;if(k==="required")f.required=el.value==="true";else if(k==="options")f.options=el.value.split(",").map(x=>x.trim()).filter(Boolean);else f[k]=el.value;if(k==="type")renderTatlerFields();}));}
+function moveTatlerField(i,d){const j=i+d;if(j<0||j>=tatlerFields.length)return;[tatlerFields[i],tatlerFields[j]]=[tatlerFields[j],tatlerFields[i]];renderTatlerFields();}
+function removeTatlerField(i){if(!confirm("Remove this field from the public form?"))return;tatlerFields.splice(i,1);renderTatlerFields();}
+async function loadTatlerBookSettings(){if(!isTatlerClub())return;const {data,error}=await db.from(TATLER_SETTINGS_TABLE).select("is_visible,registration_open").eq("club_id",currentClub.id).maybeSingle();if(error){console.error("Tatler settings load failed",error);showMessage("tatlerSettingsMessage","Settings table is not ready. Run the supplied SQL setup.");return;}tatlerBookSettings={is_visible:data?.is_visible!==false,registration_open:data?.registration_open!==false};$("tatlerBookVisible").checked=tatlerBookSettings.is_visible;$("tatlerBookOpen").checked=tatlerBookSettings.registration_open;}
+async function saveTatlerBookSettings(){const next={club_id:currentClub.id,is_visible:$("tatlerBookVisible").checked,registration_open:$("tatlerBookOpen").checked,updated_at:new Date().toISOString()};const {error}=await db.from(TATLER_SETTINGS_TABLE).upsert(next,{onConflict:"club_id"});if(error){showMessage("tatlerSettingsMessage","Save failed: "+error.message);return;}tatlerBookSettings={is_visible:next.is_visible,registration_open:next.registration_open};showMessage("tatlerSettingsMessage","Tatler Book public visibility and registration status saved.");}
+async function deleteTatlerSubmission(id){const row=tatlerSubmissions.find(item=>String(item.id)===String(id));if(!row)return alert("Submission not found. Refresh the list.");if(!confirm("Permanently delete this Tatler Book submission? This cannot be undone."))return;const {error}=await db.from(TATLER_TABLE).delete().eq("id",row.id);if(error){console.error(error);return alert("Could not delete submission: "+error.message+"\nCheck the Tatler Club Admin DELETE RLS policy in the supplied SQL.");}tatlerSubmissions=tatlerSubmissions.filter(item=>String(item.id)!==String(row.id));renderTatlerSubmissions();alert("Tatler Book submission deleted.");}
+function renderTatlerDepartments(){const root=$("tatlerDepartmentEditor");if(!root)return;if(!tatlerDepartments.length){root.innerHTML='<p class="small-note">No departments added yet. Click “Add Department” to create the list.</p>';return;}root.innerHTML=tatlerDepartments.map((name,i)=>`<div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center"><input type="text" data-tatler-department-index="${i}" value="${escapeHTML(name)}" placeholder="Department name" aria-label="Department ${i+1}"><button type="button" class="danger" onclick="removeTatlerDepartment(${i})">REMOVE</button></div>`).join("");root.querySelectorAll("[data-tatler-department-index]").forEach(input=>input.addEventListener("input",()=>{tatlerDepartments[Number(input.dataset.tatlerDepartmentIndex)]=input.value;}));}
+function addTatlerDepartment(){tatlerDepartments.push("");renderTatlerDepartments();const inputs=$("tatlerDepartmentEditor").querySelectorAll("input");if(inputs.length)inputs[inputs.length-1].focus();}
+function removeTatlerDepartment(index){tatlerDepartments.splice(index,1);renderTatlerDepartments();}
+async function saveTatlerDepartments(){const cleaned=tatlerDepartments.map(x=>String(x||"").trim()).filter(Boolean);const unique=[...new Set(cleaned.map(x=>x.toLocaleLowerCase()))];if(unique.length!==cleaned.length){showMessage("tatlerDepartmentsMessage","Duplicate department names are not allowed.");return;}let field=tatlerFields.find(f=>String(f.key||"").toLowerCase()==="department");if(!field){field={key:"department",label:"Department",type:"select",required:true,options:[]};tatlerFields.push(field);}field.label=field.label||"Department";field.type="select";field.options=cleaned;tatlerDepartments=cleaned;renderTatlerDepartments();renderTatlerFields();const fields=tatlerFields.filter(f=>String(f.key||"").toLowerCase()!=="category"&&String(f.label||"").trim().toLowerCase()!=="student category").map((f,i)=>({...f,sort_order:i}));const {error}=await db.from(TATLER_FIELDS_TABLE).upsert({club_id:currentClub.id,fields,updated_at:new Date().toISOString()},{onConflict:"club_id"});showMessage("tatlerDepartmentsMessage",error?"Save failed: "+error.message:"Department list saved. The public Tatler Book form now uses this dropdown.");}
+async function loadTatlerFields(){if(!isTatlerClub())return;const {data,error}=await db.from(TATLER_FIELDS_TABLE).select("fields").eq("club_id",currentClub.id).maybeSingle();if(error){console.error(error);showMessage("tatlerFieldsMessage","Tatler form table is not set up yet. Run the SQL setup supplied with this update.");tatlerFields=defaultTatlerFields();}else{const saved=Array.isArray(data?.fields)?data.fields:defaultTatlerFields();tatlerFields=saved.filter(f=>String(f.key||"").toLowerCase()!=="category"&&String(f.label||"").trim().toLowerCase()!=="student category");}let departmentField=tatlerFields.find(f=>String(f.key||"").toLowerCase()==="department");if(!departmentField){departmentField={key:"department",label:"Department",type:"select",required:true,options:[]};tatlerFields.push(departmentField);}tatlerDepartments=Array.isArray(departmentField.options)?[...departmentField.options]:[];renderTatlerDepartments();renderTatlerFields();}
+async function saveTatlerFields(){const fields=tatlerFields.filter(f=>String(f.key||"").toLowerCase()!=="category"&&String(f.label||"").trim().toLowerCase()!=="student category").map((f,i)=>({...f,sort_order:i}));if(!fields.some(f=>f.key==="student_name")||!fields.some(f=>f.key==="register_number")){alert("Keep Student Name and Register Number fields in the form.");return;}const {error}=await db.from(TATLER_FIELDS_TABLE).upsert({club_id:currentClub.id,fields,updated_at:new Date().toISOString()},{onConflict:"club_id"});showMessage("tatlerFieldsMessage",error?"Save failed: "+error.message:"Form fields saved and published.");}
+async function loadTatlerSubmissions(){if(!isTatlerClub())return;const {data,error}=await db.from(TATLER_TABLE).select("*").order("created_at",{ascending:false});if(error){console.error(error);$("tatlerSubmissionsTable").innerHTML=`<p class="message">Could not load submissions: ${escapeHTML(error.message)}. Check SQL and RLS policies.</p>`;return;}tatlerSubmissions=data||[];const dept=$("tatlerDepartmentFilter"),old=dept.value;const departments=[...new Set(tatlerSubmissions.map(r=>r.department||r.data?.department).filter(Boolean))].sort();dept.innerHTML='<option value="">All departments</option>'+departments.map(x=>`<option>${escapeHTML(x)}</option>`).join("");dept.value=departments.includes(old)?old:"";renderTatlerSubmissions();}
+function filteredTatlerRows(){const d=$("tatlerDepartmentFilter").value,s=$("tatlerSearch").value.trim().toLowerCase();return tatlerSubmissions.filter(r=>{const data=r.data||{};const dep=String(r.department||data.department||"");const name=String(r.student_name||data.student_name||data.name||"");const id=String(r.register_number||r.student_id||data.register_number||data.student_id||"");return(!d||dep===d)&&(!s||(name+" "+id).toLowerCase().includes(s));});}
+function renderTatlerSubmissions(){const rows=filteredTatlerRows();const root=$("tatlerSubmissionsTable");if(!rows.length){root.innerHTML="<p>No matching student submissions found.</p>";return;}root.innerHTML=`<table style="width:100%;border-collapse:collapse;min-width:700px"><thead><tr><th style="text-align:left;padding:9px">Student</th><th style="text-align:left;padding:9px">Register No.</th><th style="text-align:left;padding:9px">Department</th><th style="text-align:left;padding:9px">Photo</th><th style="text-align:left;padding:9px">Submitted</th><th style="text-align:left;padding:9px">Action</th></tr></thead><tbody>${rows.map(r=>{const x=r.data||{},name=r.student_name||x.student_name||x.name||"—",id=r.register_number||r.student_id||x.register_number||x.student_id||"—",dep=r.department||x.department||"—",photo=r.photo_url||x.photo_url||x.photo||"";return `<tr><td style="padding:9px">${escapeHTML(name)}</td><td style="padding:9px">${escapeHTML(id)}</td><td style="padding:9px">${escapeHTML(dep)}</td><td style="padding:9px">${photo?`<a href="${escapeHTML(photo)}" target="_blank" rel="noopener">View photo</a>`:"—"}</td><td style="padding:9px">${r.created_at?new Date(r.created_at).toLocaleString():"—"}</td><td style="padding:9px"><button type="button" class="danger" onclick="deleteTatlerSubmission('${escapeHTML(r.id)}')">DELETE</button></td></tr>`;}).join("")}</tbody></table><p>${rows.length} record(s) shown.</p>`;}
+function tatlerExportRows(){return filteredTatlerRows().map(r=>({"Student Name":r.student_name||r.data?.student_name||r.data?.name||"","Register Number":r.register_number||r.student_id||r.data?.register_number||r.data?.student_id||"","Department":r.department||r.data?.department||"",...Object.fromEntries(Object.entries(r.data||{}).filter(([k])=>!['photo','photo_url','category'].includes(k))),"Photo URL":r.photo_url||r.data?.photo_url||"","Submitted At":r.created_at||""}));}
+function tatlerDownloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportTatlerCsv(){const rows=tatlerExportRows();if(!rows.length)return alert("No records to export.");const headers=Object.keys(rows[0]);const csv=[headers,...rows.map(row=>headers.map(h=>row[h]??""))].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");tatlerDownloadBlob(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"}),"Tatler-Book-Details-Filtered.csv");}
+function exportTatlerExcel(){const rows=tatlerExportRows();if(!rows.length)return alert("No records to export.");if(!window.XLSX)return alert("Excel library did not load. Please use CSV export.");const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Tatler Book Details");XLSX.writeFile(wb,"Tatler-Book-Details-Filtered.xlsx");}
+async function downloadTatlerDepartmentPhotos(){const rows=filteredTatlerRows();const files=rows.map(r=>({url:r.photo_url||r.data?.photo_url||r.data?.photo,name:(r.student_name||r.data?.student_name||r.data?.name||"Student")+"-"+(r.register_number||r.student_id||r.data?.register_number||r.data?.student_id||r.id)})).filter(x=>typeof x.url==="string"&&/^https?:\/\//i.test(x.url));if(!rows.length)return alert("No records match the selected filters.");if(!files.length)return alert("No downloadable photo URLs were found for the selected department/filter.");if(!window.JSZip)return alert("Photo ZIP library did not load. Check your internet connection.");const zip=new JSZip();let added=0;for(const f of files){try{const res=await fetch(f.url);if(!res.ok)throw new Error("HTTP "+res.status);const blob=await res.blob();const ext=(blob.type.split("/")[1]||f.url.split("?")[0].split(".").pop()||"jpg").replace("jpeg","jpg").replace(/[^a-z0-9]/gi,"")||"jpg";zip.file(f.name.replace(/[^a-z0-9_-]/gi,"_")+"."+ext,blob);added++;}catch(e){console.warn("Photo download failed",f.url,e);}}if(!added)return alert("The photos could not be fetched. Check that the Supabase photo bucket allows browser downloads (CORS/public access).");const blob=await zip.generateAsync({type:"blob"});const dept=$("tatlerDepartmentFilter").value;const safeDept=dept?dept.replace(/[^a-z0-9_-]/gi,"_"):"All-Departments";tatlerDownloadBlob(blob,"Tatler-Photos-"+safeDept+".zip");if(added<files.length)alert(added+" of "+files.length+" photos were added. Some photo URLs could not be downloaded.");}
+function initTatlerBookDetails(){
+  const nav=$("tatlerBookNav"),panel=$("tatlerBookDetails");
+  // Keep both the sidebar button and its panel hidden for every club by default.
+  if(nav)nav.hidden=true;
+  if(panel){panel.hidden=true;panel.classList.remove("active");}
+  // Reveal only for the authenticated admin whose assigned club is Tatler Club.
+  if(!isTatlerClub())return;
+  if(nav)nav.hidden=false;
+  if(panel)panel.hidden=false;
+  loadTatlerBookSettings();
+  loadTatlerFields();
+  loadTatlerSubmissions();
+  $("tatlerSaveSettingsBtn").onclick=saveTatlerBookSettings;
+  $("tatlerAddFieldBtn").onclick=()=>{tatlerFields.push({key:"field_"+Date.now(),label:"New Field",type:"text",required:false,options:[]});renderTatlerFields();};
+  $("tatlerSaveFieldsBtn").onclick=saveTatlerFields;
+  $("tatlerAddDepartmentBtn").onclick=addTatlerDepartment;
+  $("tatlerSaveDepartmentsBtn").onclick=saveTatlerDepartments;
+  $("tatlerRefreshBtn").onclick=loadTatlerSubmissions;
+  ["tatlerDepartmentFilter","tatlerSearch"].forEach(id=>$(id).addEventListener(id==="tatlerSearch"?"input":"change",renderTatlerSubmissions));
+  $("tatlerExportCsvBtn").onclick=exportTatlerCsv;
+  $("tatlerExportExcelBtn").onclick=exportTatlerExcel;
+  $("tatlerDepartmentPhotosBtn").onclick=downloadTatlerDepartmentPhotos;
+}
+
+</script>
+
+<script id="club-operation-toast-presentation">
+/* Presentation only. Observe existing operation messages; never call the database,
+   replace admin handlers, alter form values, or intercept confirmations. */
+(function () {
+  "use strict";
+  const main = document.querySelector("#dashboardSection .main-content");
+  if (!main || typeof MutationObserver === "undefined") return;
+
+  const region = document.createElement("div");
+  region.id = "clubOperationToasts";
+  region.setAttribute("aria-label", "Operation notifications");
+  document.body.appendChild(region);
+
+  const previous = new WeakMap();
+  const active = new Set();
+  const reducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function titleFor(kind, message) {
+    if (kind === "success") {
+      if (/\bevent(?: card)?\s+(?:was\s+)?created\b|\bcreated\s+(?:a\s+)?(?:new\s+)?event\b|\bgeneral event\s+(?:added|created)\b/i.test(message)) return "Event Created Successfully!";
+      if (/\b(?:saved|updated|published)\b/i.test(message)) return "Changes Saved Successfully!";
+      if (/^Result submitted\b/i.test(message)) return "Result Submitted Successfully!";
+      if (/^Import finished\b/i.test(message)) return "Event Import Completed";
+      return "Success";
+    }
+    return {error:"Action could not be completed",warning:"Please review",info:"Information"}[kind];
+  }
+
+  function showToast(kind, message) {
+    const duration = kind === "error" || kind === "warning" ? 7000 : 5000;
+    while (active.size >= 3) {
+      const oldest = active.values().next().value;
+      if (!oldest) break;
+      oldest.removeImmediately();
+    }
+    const item = document.createElement("div");
+    item.className = "ui-toast";
+    item.dataset.kind = kind;
+    item.setAttribute("role", kind === "error" ? "alert" : "status");
+    item.style.setProperty("--toast-duration", duration + "ms");
+
+    const icon = document.createElement("span");
+    icon.className = "ui-toast-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = {success:"", error:"×", warning:"!", info:"i"}[kind];
+
+    const content = document.createElement("div");
+    const title = document.createElement("strong");
+    title.className = "ui-toast-title";
+    title.textContent = titleFor(kind, message);
+    const detail = document.createElement("span");
+    detail.className = "ui-toast-text";
+    detail.textContent = message;
+    content.append(title, detail);
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "ui-toast-close";
+    close.setAttribute("aria-label", "Dismiss notification");
+    close.textContent = "×";
+    const bar = document.createElement("div");
+    bar.className = "ui-toast-progress";
+    bar.setAttribute("aria-hidden", "true");
+    item.append(icon, content, close, bar);
+
+    let timer = null;
+    let remaining = duration;
+    let began = 0;
+    let stopped = false;
+    let mouseInside = false;
+    let focusInside = false;
+    let handle;
+    function removeImmediately() {
+      stopped = true;
+      clearTimeout(timer);
+      active.delete(handle);
+      item.remove();
+    }
+    function dismiss() {
+      if (stopped) return;
+      stopped = true;
+      clearTimeout(timer);
+      active.delete(handle);
+      if (reducedMotion()) item.remove();
+      else {
+        item.classList.add("ui-toast-out");
+        setTimeout(() => item.remove(), 240);
+      }
+    }
+    function pause() {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+        remaining = Math.max(0, remaining - (Date.now() - began));
+      }
+    }
+    function resume() {
+      if (stopped || mouseInside || focusInside || timer !== null) return;
+      began = Date.now();
+      timer = setTimeout(dismiss, remaining);
+    }
+    handle = {removeImmediately};
+    active.add(handle);
+    close.addEventListener("click", dismiss);
+    item.addEventListener("mouseenter", () => { mouseInside = true; pause(); });
+    item.addEventListener("mouseleave", () => { mouseInside = false; resume(); });
+    item.addEventListener("focusin", () => { focusInside = true; pause(); });
+    item.addEventListener("focusout", (event) => {
+      focusInside = item.contains(event.relatedTarget);
+      if (!focusInside) resume();
+    });
+    region.appendChild(item);
+    resume();
+  }
+
+  // This dashboard's original showMessage() writes plain text, not a status
+  // code. Classify the existing messages without replacing the function.
+  function classify(message, id) {
+    if (/^(?:Saving|Submitting|Checking existing events|Importing)\b/i.test(message)) return {kind:"info",quiet:true};
+    if (/^Import finished\b/i.test(message)) return {kind:/\bCould not import\b/i.test(message)?"warning":"success"};
+    if (/^(?:Could not|Unable to|Save failed|Error\b|Failed\b)|permission denied|row-level security|not set up yet|table is not ready/i.test(message)) return {kind:"error"};
+    if (/^(?:Please|Choose|Every field must|For every File Upload|Duplicate|No original Sangamitra events|Keep Student Name)|\bmust be\b/i.test(message)) return {kind:"warning"};
+    if (/\b(?:created successfully|saved successfully|updated successfully|deleted successfully|submitted for Main Admin approval)\b|^(?:Department list saved|Form fields saved|Tatler Book public visibility and registration status saved)/i.test(message)) return {kind:"success"};
+    if (/^(?:Logo selected|Editing this pending result|Edit cancelled)/i.test(message)) return {kind:"info"};
+    // Club profile save catches may supply an unprefixed database error.
+    // These IDs have explicit success/validation/progress messages above.
+    if (["clubAboutMessage","clubCardMessage"].includes(id)) return {kind:"error"};
+    return {kind:"info"};
+  }
+
+  function inspect(node, transientMessage = "") {
+    if (!node || !main.contains(node) || !node.matches(".message")) return;
+    const current = node.textContent.trim();
+    const message = current || transientMessage;
+    if (!message) {
+      delete node.dataset.uiNoticeKind;
+      previous.delete(node);
+      return;
+    }
+    const {kind,quiet} = classify(message,node.id);
+    if (current) node.dataset.uiNoticeKind = kind;
+    else delete node.dataset.uiNoticeKind;
+    if (quiet) return;
+    // A repeated identical message is deduplicated briefly, not suppressed forever.
+    const signature = kind + ":" + message;
+    const prior = previous.get(node);
+    if (prior && prior.signature === signature && Date.now() - prior.time < 2500) return;
+    previous.set(node, {signature, time:Date.now()});
+    if (current) {
+      node.classList.remove("ui-status-pulse");
+      requestAnimationFrame(() => {
+        if (node.isConnected && node.textContent.trim()) node.classList.add("ui-status-pulse");
+      });
+    }
+    showToast(kind, message);
+  }
+  // Observe message text only. Presentation attributes and animation classes
+  // do not affect existing event handlers or create notification loops.
+  const observer = new MutationObserver(records => {
+    const candidates = new Set();
+    const transient = new Map();
+    for (const record of records) {
+      {
+        const element = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+        const message = element && element.closest(".message");
+        if (message) {
+          candidates.add(message);
+          // Some existing save handlers clear their message during form reset
+          // in the same task. Retain the just-emitted text for the toast only.
+          const added = Array.from(record.addedNodes || []).map(child => child.textContent || "").join("").trim();
+          if (added) transient.set(message, added);
+        }
+        for (const child of record.addedNodes || []) {
+          if (child.nodeType !== 1) continue;
+          if (child.matches(".message")) candidates.add(child);
+          child.querySelectorAll(".message").forEach(node => candidates.add(node));
+        }
+      }
+    }
+    candidates.forEach(node => inspect(node, transient.get(node) || ""));
+  });
+  observer.observe(main, {subtree:true, childList:true, characterData:true, attributes:false});
+})();
+</script>
+</body>
+</html>

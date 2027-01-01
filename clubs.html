@@ -1,0 +1,1442 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Clubs | TNAU Students Club</title>
+
+<link rel="icon" type="image/png" sizes="150x150" href="Wing logo.png">
+<link rel="icon" type="image/png" sizes="192x192" href="Wing logo.png">
+<link rel="apple-touch-icon" href="Wing logo.png">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root {
+    --wine:#410d16;
+    --wine-dark:#27070d;
+    --wine-light:#681b25;
+    --wine-soft:#762b32;
+    --cream:#fff0dc;
+    --cream-light:#fff8ed;
+    --paper:#fffaf2;
+    --gold:#e8b979;
+    --gold-light:#f5d5a5;
+    --orange:#e45a18;
+    --orange-dark:#c94310;
+    --ink:#32171a;
+    --muted:#79666a;
+    --line:rgba(232,185,121,.25);
+    --shadow:0 12px 30px rgba(50,15,20,.12);
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+html {
+    scroll-behavior:smooth;
+}
+
+body {
+    font-family:'Poppins',sans-serif;
+    background:var(--cream-light);
+    color:var(--ink);
+    overflow-x:hidden;
+}
+
+a {
+    text-decoration:none;
+    color:inherit;
+}
+
+/* HEADER */
+
+header {
+    position:relative;
+    z-index:1000;
+    width:100%;
+    min-height:104px;
+    padding:10px 6%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:25px;
+    background:linear-gradient(110deg,#26070d,#430d17 55%,#2d080e);
+    border-bottom:1px solid rgba(232,185,121,.5);
+    box-shadow:0 8px 25px rgba(0,0,0,.25);
+}
+
+.contain {
+    display:flex;
+    align-items:center;
+    gap:17px;
+    min-width:0;
+}
+
+.studlogo {
+    width:78px;
+    height:78px;
+    object-fit:contain;
+    flex-shrink:0;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.25));
+}
+
+.logo {
+    color:white;
+    font-family:'Playfair Display',serif;
+    font-size:23px;
+    font-weight:700;
+    line-height:1.2;
+    letter-spacing:.3px;
+}
+
+.logo::after {
+    content:"Tamil Nadu Agricultural University";
+    display:block;
+    margin-top:5px;
+    font-family:'Poppins',sans-serif;
+    font-size:11px;
+    font-weight:400;
+    color:rgba(255,255,255,.8);
+    letter-spacing:.3px;
+}
+
+header nav {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:7px;
+}
+
+nav a {
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px 17px;
+    color:rgba(255,255,255,.92);
+    font-size:13px;
+    font-weight:500;
+    border-radius:30px;
+    white-space:nowrap;
+    transition:.3s ease;
+}
+
+nav a:hover,
+nav a.active {
+    color:white;
+    background:linear-gradient(120deg,rgba(226,86,23,.35),rgba(232,185,121,.12));
+    border:1px solid rgba(232,185,121,.7);
+    box-shadow:0 0 16px rgba(226,86,23,.18);
+}
+
+/* MOBILE MENU */
+
+.menu-toggle {
+    display:none;
+    width:45px;
+    height:45px;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(232,185,121,.4);
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.menu-toggle span {
+    width:23px;
+    height:2px;
+    background:white;
+    border-radius:5px;
+    transition:.3s ease;
+}
+
+.menu-toggle.active span:nth-child(1) {
+    transform:translateY(8px) rotate(45deg);
+}
+
+.menu-toggle.active span:nth-child(2) {
+    opacity:0;
+}
+
+.menu-toggle.active span:nth-child(3) {
+    transform:translateY(-8px) rotate(-45deg);
+}
+
+/* BANNER */
+
+.banner {
+    position:relative;
+    min-height:270px;
+    padding:55px 20px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:var(--cream);
+    background:
+        radial-gradient(circle at 15% 20%,rgba(232,185,121,.12),transparent 28%),
+        radial-gradient(circle at 85% 80%,rgba(226,86,23,.12),transparent 30%),
+        linear-gradient(120deg,#27070d,#410d16 55%,#681b25);
+    border-bottom:3px solid var(--gold);
+    overflow:hidden;
+    isolation:isolate;
+}
+
+.banner::before {
+    content:"";
+    position:absolute;
+    width:420px;
+    height:420px;
+    top:-260px;
+    left:-100px;
+    background:linear-gradient(135deg,rgba(232,185,121,.09),rgba(232,185,121,0));
+    border:1px solid rgba(232,185,121,.15);
+    transform:rotate(35deg);
+    z-index:-1;
+}
+
+.banner::after {
+    content:"";
+    position:absolute;
+    width:300px;
+    height:300px;
+    right:-120px;
+    bottom:-210px;
+    border:1px solid rgba(232,185,121,.22);
+    border-radius:50%;
+    box-shadow:0 0 0 25px rgba(232,185,121,.025);
+    z-index:-1;
+}
+
+.banner .banner-label {
+    color:var(--gold);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:5px;
+    text-transform:uppercase;
+    margin-bottom:13px;
+}
+
+.banner h1 {
+    position:relative;
+    z-index:1;
+    color:var(--cream);
+    font-family:'Playfair Display',serif;
+    font-size:clamp(34px,4vw,46px);
+    font-weight:700;
+    margin-bottom:12px;
+}
+
+.banner p {
+    position:relative;
+    z-index:1;
+    color:rgba(255,240,220,.82);
+    font-size:14px;
+    font-weight:400;
+    letter-spacing:.3px;
+}
+
+/* MAIN */
+
+main {
+    width:100%;
+    padding:65px 7% 75px;
+}
+
+.section-heading {
+    text-align:center;
+    margin-bottom:45px;
+}
+
+.section-heading span {
+    display:inline-block;
+    color:var(--orange-dark);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    margin-bottom:10px;
+}
+
+.section-heading h2 {
+    font-family:'Playfair Display',serif;
+    color:var(--wine);
+    font-size:clamp(27px,3vw,35px);
+    font-weight:700;
+    margin-bottom:12px;
+}
+
+.heading-line {
+    width:65px;
+    height:3px;
+    background:linear-gradient(90deg,var(--orange),var(--gold));
+    margin:0 auto;
+    border-radius:10px;
+}
+
+/* CLUB GRID */
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(245px,1fr));
+    gap:30px;
+    align-items:stretch;
+}
+
+/* CLUB CARD */
+
+.card {
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    background:linear-gradient(145deg,#fffdf8,#fff3e5);
+    border:1px solid rgba(126,52,54,.16);
+    border-radius:17px;
+    padding:32px 22px 27px;
+    text-align:center;
+    overflow:hidden;
+    box-shadow:0 8px 25px rgba(50,15,20,.09);
+    transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease;
+}
+
+.card::before {
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:4px;
+    background:linear-gradient(90deg,var(--wine),var(--gold),var(--orange),var(--wine));
+}
+
+.card::after {
+    content:"";
+    position:absolute;
+    width:170px;
+    height:170px;
+    top:-105px;
+    right:-90px;
+    border:1px solid rgba(232,185,121,.3);
+    border-radius:50%;
+    transition:.4s ease;
+    pointer-events:none;
+}
+
+.card:hover {
+    transform:translateY(-9px);
+    border-color:rgba(180,116,59,.55);
+    box-shadow:0 18px 38px rgba(50,15,20,.16);
+}
+
+.card:hover::after {
+    transform:scale(1.5);
+}
+
+/* CARD IMAGE */
+
+.card-image {
+    position:relative;
+    width:148px;
+    height:148px;
+    margin:0 auto 23px;
+    padding:6px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--wine),var(--gold),var(--orange),var(--wine));
+    box-shadow:0 5px 18px rgba(65,13,22,.18),0 0 0 5px rgba(232,185,121,.12);
+    transition:.4s ease;
+    z-index:1;
+}
+
+.card:hover .card-image {
+    transform:scale(1.06);
+    box-shadow:0 8px 25px rgba(65,13,22,.24),0 0 0 7px rgba(232,185,121,.2);
+}
+
+.card-image img {
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:cover;
+    border-radius:50%;
+    border:3px solid var(--paper);
+}
+
+/* CARD CONTENT */
+
+.card-content {
+    position:relative;
+    z-index:2;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    flex:1;
+    width:100%;
+}
+
+.card h3 {
+    color:var(--wine);
+    font-family:'Playfair Display',serif;
+    font-size:21px;
+    font-weight:700;
+    line-height:1.35;
+    margin-bottom:12px;
+    min-height:28px;
+}
+
+.card-divider {
+    width:38px;
+    height:2px;
+    background:linear-gradient(90deg,var(--orange),var(--gold));
+    border-radius:5px;
+    margin-bottom:15px;
+}
+
+.card p {
+    color:var(--muted);
+    line-height:1.8;
+    font-size:13px;
+    font-weight:400;
+    min-height:70px;
+    margin-bottom:18px;
+    overflow-wrap:anywhere;
+}
+
+/* BUTTON */
+
+.btn {
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    margin-top:auto;
+    padding:11px 24px;
+    color:var(--cream);
+    background:linear-gradient(120deg,var(--wine),var(--wine-light));
+    border:1px solid rgba(232,185,121,.65);
+    border-radius:30px;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.5px;
+    box-shadow:0 5px 14px rgba(65,13,22,.16);
+    transition:.3s ease;
+}
+
+.btn span {
+    font-size:16px;
+    transition:transform .3s ease;
+}
+
+.btn:hover {
+    color:var(--wine-dark);
+    background:linear-gradient(120deg,var(--gold),var(--gold-light));
+    border-color:var(--gold);
+    transform:translateY(-3px);
+    box-shadow:0 8px 18px rgba(65,13,22,.2);
+}
+
+.btn:hover span {
+    transform:translateX(4px);
+}
+
+/* FOOTER */
+
+footer {
+    position:relative;
+    padding:30px 6%;
+    background:linear-gradient(110deg,#28070d,#4a101b,#2a070d);
+    color:rgba(255,245,230,.85);
+    border-top:3px solid var(--orange);
+    text-align:center;
+    overflow:hidden;
+}
+
+.footer-inner {
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:25px;
+}
+
+.footer-line {
+    height:1px;
+    flex:1;
+    max-width:230px;
+    background:var(--gold);
+}
+
+footer p {
+    font-size:11px;
+    letter-spacing:4px;
+    font-weight:500;
+}
+
+.social-links {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    margin-bottom:22px;
+}
+
+.social-links a {
+    color:white;
+    font-size:17px;
+    font-weight:600;
+    transition:.3s ease;
+}
+
+.social-links a:hover {
+    color:var(--gold);
+    transform:translateY(-3px);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+    header {
+        padding:10px 4%;
+    }
+
+    .studlogo {
+        width:65px;
+        height:65px;
+    }
+
+    .logo {
+        font-size:19px;
+    }
+
+    nav a {
+        padding:10px 11px;
+        font-size:12px;
+    }
+
+    main {
+        padding-left:5%;
+        padding-right:5%;
+    }
+
+    .grid {
+        gap:24px;
+    }
+}
+
+@media(max-width:768px) {
+    header {
+        min-height:80px;
+        padding:8px 5%;
+        gap:12px;
+    }
+
+    .contain {
+        gap:11px;
+    }
+
+    .studlogo {
+        width:58px;
+        height:58px;
+    }
+
+    .logo {
+        font-size:16px;
+    }
+
+    .logo::after {
+        font-size:9px;
+    }
+
+    .menu-toggle {
+        display:flex;
+        flex-shrink:0;
+    }
+
+    header nav {
+        position:absolute;
+        top:calc(100% + 1px);
+        right:4%;
+        width:min(290px,92vw);
+        padding:12px;
+        display:none;
+        flex-direction:column;
+        align-items:stretch;
+        gap:4px;
+        background:#310a12;
+        border:1px solid rgba(232,185,121,.4);
+        border-radius:13px;
+        box-shadow:0 15px 35px rgba(0,0,0,.3);
+    }
+
+    header nav.show {
+        display:flex;
+        animation:menuReveal .25s ease;
+    }
+
+    nav a {
+        width:100%;
+        justify-content:flex-start;
+        padding:12px 15px;
+        font-size:13px;
+    }
+
+    @keyframes menuReveal {
+        from {
+            opacity:0;
+            transform:translateY(-10px);
+        }
+        to {
+            opacity:1;
+            transform:translateY(0);
+        }
+    }
+
+    .banner {
+        min-height:225px;
+        padding:45px 18px;
+    }
+
+    .banner .banner-label {
+        font-size:10px;
+        letter-spacing:3px;
+    }
+
+    .banner h1 {
+        font-size:32px;
+    }
+
+    .banner p {
+        font-size:12px;
+        line-height:1.7;
+    }
+
+    main {
+        padding:45px 5% 55px;
+    }
+
+    .section-heading {
+        margin-bottom:35px;
+    }
+
+    .grid {
+        grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+        gap:22px;
+    }
+
+    .card {
+        padding:28px 18px 25px;
+    }
+
+    .card-image {
+        width:135px;
+        height:135px;
+    }
+
+    .footer-inner {
+        gap:10px;
+    }
+
+    footer p {
+        font-size:9px;
+        letter-spacing:2px;
+    }
+
+    .footer-line {
+        max-width:60px;
+    }
+}
+
+@media(max-width:480px) {
+    .studlogo {
+        width:49px;
+        height:49px;
+    }
+
+    .logo {
+        font-size:14px;
+    }
+
+    .grid {
+        grid-template-columns:1fr;
+        gap:22px;
+    }
+
+    .card {
+        max-width:380px;
+        width:100%;
+        margin:0 auto;
+    }
+
+    .card-image {
+        width:145px;
+        height:145px;
+    }
+
+    .card h3 {
+        font-size:22px;
+    }
+}
+
+:focus-visible {
+    outline:3px solid var(--orange);
+    outline-offset:4px;
+    border-radius:4px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+
+    <div class="contain">
+
+        <img src="Student Logo .png"
+             class="studlogo"
+             alt="TNAU Students Club Logo">
+
+        <div class="logo">
+            TNAU Student's Club Coimbatore
+        </div>
+
+    </div>
+
+    <button class="menu-toggle"
+            id="menuToggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="navMenu">
+
+        <span></span>
+        <span></span>
+        <span></span>
+
+    </button>
+
+    <nav id="navMenu">
+
+        <a href="index.html">&nbsp; Home</a>
+        <a href="about.html">About</a>
+        <a href="office-bearers.html">Office Bearers</a>
+        <a href="clubs.html" class="active">Clubs</a>
+        <a href="events.html">Events</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="index.html#contact">Contact</a>
+
+    </nav>
+
+</header>
+
+<!-- PAGE BANNER -->
+
+<div class="banner">
+
+    <span class="banner-label">116TH STUDENTS CLUB</span>
+
+    <h1>Student Clubs</h1>
+
+    <p>
+        Discover Your Passion. Develop Your Talent. Create Your Identity.
+    </p>
+
+</div>
+
+<!-- CLUBS SECTION -->
+
+<main>
+
+    <div class="section-heading">
+
+        <span>Explore Our Communities</span>
+
+        <h2>Our Student Clubs</h2>
+
+        <div class="heading-line"></div>
+
+    </div>
+
+    <div class="grid">
+
+        <!-- GAMES -->
+
+        <div class="card" data-club="Games Club">
+
+            <div class="card-image">
+                <img src="games.jpeg" alt="Games Club" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Games</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Music, singing, instrumental performances and musical events.</p>
+
+                <a class="btn" href="games.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- PLANNING FORUM -->
+
+        <div class="card" data-club="Planning Forum">
+
+            <div class="card-image">
+                <img src="Planning Forun.png" alt="Planning Forum" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Planning Forum</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Acting, theatre, stage performances and storytelling.</p>
+
+                <a class="btn" href="Planing Forum.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- TAMIL ILAKIYA MANDRAM -->
+
+        <div class="card" data-club="Tamil Illakiya Mandram">
+
+            <div class="card-image">
+                <img src="tamil.png" alt="Tamil Illakiya Mandram" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Tamil Ilakiya Mandram</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Sports competitions, fitness and team activities.</p>
+
+                <a class="btn" href="Tamil Ilakiya mandram.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- LITERARY CLUB -->
+
+        <div class="card" data-club="Literary Club">
+
+            <div class="card-image">
+                <img src="literary.png" alt="Literary Club" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Literary Club</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Writing, debates, speeches, quizzes and reading.</p>
+
+                <a class="btn" href="Literary.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- DRAMATICS CLUB -->
+
+        <div class="card" data-club="Dramatics Club">
+
+            <div class="card-image">
+                <img src="Dramatics.png" alt="Dramatics Club" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Dramatics Club</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Photography, videography and visual storytelling.</p>
+
+                <a class="btn" href="Dramatics.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- ORCHESTRA CLUB -->
+
+        <div class="card" data-club="Orchestra Club">
+
+            <div class="card-image">
+                <img src="orchestra 116.png" alt="Orchestra Club" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Orchestra Club</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Technology, innovation, design and digital skills.</p>
+
+                <a class="btn" href="Orchestra.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- PHOTOGRAPHY CLUB -->
+
+        <div class="card" data-club="Photography Club">
+
+            <div class="card-image">
+                <img src="Photography.png" alt="Photography Club" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Photography Club</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Technology, innovation, design and digital skills.</p>
+
+                <a class="btn" href="Photography.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- TATLER CLUB -->
+
+        <div class="card" data-club="Tatler Club">
+
+            <div class="card-image">
+                <img src="Tatler.png" alt="Tatler Club" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Tatler Club</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Technology, innovation, design and digital skills.</p>
+
+                <a class="btn" href="Tatler.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- ARTS CLUB -->
+
+        <div class="card" data-club="Arts Club">
+
+            <div class="card-image">
+                <img src="Arts.png" alt="Arts Club" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Arts Club</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Technology, innovation, design and digital skills.</p>
+
+                <a class="btn" href="Arts.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- TECHNICAL COMMITTEE -->
+
+        <div class="card" data-club="Technical Committee">
+
+            <div class="card-image">
+                <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=700&q=80"
+                     alt="Technical Committee" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Technical Committee</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Technology, innovation, design and digital skills.</p>
+
+                <a class="btn" href="event-technical.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- UTHIRAM CLUB -->
+
+        <div class="card" data-club="Uthiram Club">
+
+            <div class="card-image">
+                <img src="Uthiram logo png.png" alt="Uthiram Club" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Uthiram Club</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Technology, innovation, design and digital skills.</p>
+
+                <a class="btn" href="uthiram.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- COMPERING CLUB -->
+
+        <div class="card" data-club="Compering Club">
+
+            <div class="card-image">
+                <img src="compering.png" alt="Compering Club" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Compering Club</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Technology, innovation, design and digital skills.</p>
+
+                <a class="btn" href="compering.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- SOCIAL SERVICE LEAGUE -->
+
+        <div class="card" data-club="Social Service League">
+
+            <div class="card-image">
+                <img src="ssl.png" alt="Social Service League" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Social Service League</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Technology, innovation, design and digital skills.</p>
+
+                <a class="btn" href="ssl.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- ANTI-DRUG CLUB -->
+
+        <div class="card" data-club="Anti-Drug Club">
+
+            <div class="card-image">
+                <img src="Anti-Drug.png" alt="Anti-Drug Club" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>Anti-Drug Club</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Technology, innovation, design and digital skills.</p>
+
+                <a class="btn" href="Anti-drug.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- MASU -->
+
+        <div class="card" data-club="MASU">
+
+            <div class="card-image">
+                <img src="MASU.png" alt="MASU" loading="lazy">
+            </div>
+
+            <div class="card-content">
+
+                <h3>MASU</h3>
+
+                <div class="card-divider"></div>
+
+                <p>Technology, innovation, design and digital skills.</p>
+
+                <a class="btn" href="MASU.html">
+                    Explore club <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <div class="social-links">
+
+        <a href="https://youtube.com/@studentsclubcoimbatore?si=mR8sIfZdPEkSWWnW"
+           target="_blank" rel="noopener noreferrer" aria-label="YouTube">▶</a>
+
+        <a href="https://www.instagram.com/tnau_students_club_coimbatore?lqvp=MTVyejN3NjlrYnY2aQ=="
+           target="_blank" rel="noopener noreferrer" aria-label="Instagram">◎</a>
+
+        <a href="YOUR_FACEBOOK_LINK" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+
+        <a href="YOUR_X_LINK" target="_blank" rel="noopener noreferrer" aria-label="X">𝕏</a>
+
+        <a href="YOUR_LINKEDIN_LINK" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+
+    </div>
+
+    <div class="footer-inner">
+
+        <div class="footer-line"></div>
+
+        <p>TAMIL NADU AGRICULTURAL UNIVERSITY</p>
+
+        <div class="footer-line"></div>
+
+    </div>
+
+    <p style="margin-top:15px;font-size:10px;letter-spacing:1px;">
+        © 2026 TNAU Students Club
+    </p>
+
+</footer>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// MOBILE NAVIGATION
+
+const menuToggle = document.getElementById("menuToggle");
+const navMenu = document.getElementById("navMenu");
+
+menuToggle.addEventListener("click", function() {
+
+    navMenu.classList.toggle("show");
+    menuToggle.classList.toggle("active");
+
+    const isOpen = navMenu.classList.contains("show");
+
+    menuToggle.setAttribute("aria-expanded", isOpen);
+
+    menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close navigation menu" : "Open navigation menu"
+    );
+
+});
+
+navMenu.querySelectorAll("a").forEach(link => {
+
+    link.addEventListener("click", function() {
+
+        navMenu.classList.remove("show");
+        menuToggle.classList.remove("active");
+
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+
+    });
+
+});
+
+document.addEventListener("click", function(event) {
+
+    if (
+        !menuToggle.contains(event.target) &&
+        !navMenu.contains(event.target)
+    ) {
+
+        navMenu.classList.remove("show");
+        menuToggle.classList.remove("active");
+
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+
+    }
+
+});
+
+
+// SUPABASE CONNECTION
+
+const CLUBS_SUPABASE_URL =
+    "https://qhnprftpirissxeyftwc.supabase.co";
+
+const CLUBS_SUPABASE_KEY =
+    "sb_publishable_iNYKkAQh3wmmt2r63-lm2g_rO5EDwIt";
+
+const clubsDB = window.supabase.createClient(
+    CLUBS_SUPABASE_URL,
+    CLUBS_SUPABASE_KEY
+);
+
+
+// NORMALIZE CLUB NAMES
+
+function normalizeClubName(name) {
+
+    return String(name || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+
+}
+
+
+// NAME ALIASES
+
+function getClubAliases(name) {
+
+    const normalized = normalizeClubName(name);
+
+    const aliases = {
+
+        "games": ["gamesclub", "games"],
+
+        "gamesclub": ["gamesclub", "games"],
+
+        "socialserviceleague": [
+            "socialserviceleague",
+            "ssl"
+        ],
+
+        "ssl": [
+            "ssl",
+            "socialserviceleague"
+        ]
+
+    };
+
+    return aliases[normalized] || [normalized];
+
+}
+
+
+// LOAD CLUB CARD INFORMATION
+
+let clubCardsLoading = false;
+
+async function loadClubCardUpdates() {
+
+    if (clubCardsLoading) return;
+
+    clubCardsLoading = true;
+
+    try {
+
+        const { data, error } = await clubsDB
+
+            .from("public_club_cards")
+
+            .select("name,club_card_description,logo_url");
+
+        if (error) throw error;
+
+        const clubMap = new Map();
+
+        (data || []).forEach(club => {
+
+            clubMap.set(
+                normalizeClubName(club.name),
+                club
+            );
+
+        });
+
+
+        document.querySelectorAll(".card").forEach(card => {
+
+            const heading = card.querySelector("h3");
+
+            const description =
+                card.querySelector(".card-content p");
+
+            const logo =
+                card.querySelector(".card-image img");
+
+            if (!heading) return;
+
+            const clubName = card.dataset.club ||
+                heading.textContent.trim();
+
+            const aliases = getClubAliases(clubName);
+
+            let club = null;
+
+            for (const alias of aliases) {
+
+                if (clubMap.has(alias)) {
+
+                    club = clubMap.get(alias);
+
+                    break;
+
+                }
+
+            }
+
+            if (!club) {
+
+                console.warn(
+                    "Club record not found:",
+                    clubName
+                );
+
+                return;
+
+            }
+
+
+            // UPDATE SHORT CARD DESCRIPTION
+
+            if (
+                description &&
+                typeof club.club_card_description === "string" &&
+                club.club_card_description.trim()
+            ) {
+
+                description.textContent =
+                    club.club_card_description.trim();
+
+            }
+
+
+            // UPDATE CLUB LOGO
+
+            if (
+                logo &&
+                typeof club.logo_url === "string" &&
+                club.logo_url.trim()
+            ) {
+
+                logo.onerror = function() {
+
+                    this.onerror = null;
+
+                    console.error(
+                        "Club logo could not load:",
+                        clubName
+                    );
+
+                };
+
+                logo.src = club.logo_url.trim();
+
+            }
+
+        });
+
+        console.log(
+            "Club card information loaded successfully."
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Club card loading failed:",
+            error.message || error
+        );
+
+    } finally {
+
+        clubCardsLoading = false;
+
+    }
+
+}
+
+
+// INITIAL LOAD
+
+loadClubCardUpdates();
+
+
+// AUTO REFRESH EVERY 30 SECONDS
+
+setInterval(() => {
+
+    if (!document.hidden) {
+
+        loadClubCardUpdates();
+
+    }
+
+}, 30000);
+
+
+// REFRESH WHEN USER RETURNS TO THE PAGE
+
+document.addEventListener("visibilitychange", () => {
+
+    if (!document.hidden) {
+
+        loadClubCardUpdates();
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TNAU Students Club | Secure Login</title>
+
+<link rel="icon" href="Wing logo.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --wine:#410d16;
+    --dark:#27070d;
+    --gold:#e8b979;
+    --cream:#fff0dc;
+    --paper:#fffaf2;
+    --ink:#32171a;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+    min-height:100vh;
+    font-family:'Poppins',sans-serif;
+    background-color:#27070d;
+    background-image:
+      linear-gradient(135deg,rgba(39,7,13,.48),rgba(65,13,22,.40) 55%,rgba(104,27,37,.48)),
+      url("club-login-background.png");
+    background-position:center center;
+    background-size:cover;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+    display:flex;
+    flex-direction:column;
+    color:var(--ink);
+}
+header {
+    padding:15px 6%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid rgba(232,185,121,.4);
+    background:rgba(20,4,8,.25);
+}
+.brand {display:flex;align-items:center;gap:13px;color:white;}
+.brand img {width:58px;height:58px;object-fit:contain;}
+.brand h2 {font:700 20px 'Playfair Display',serif;}
+.brand small {display:block;font-size:10px;color:#ead9c7;}
+.home-link {color:var(--cream);text-decoration:none;font-size:13px;}
+.home-link:hover {color:var(--gold);}
+main {
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:45px 18px;
+}
+.login-card {
+    width:min(100%,460px);
+    padding:38px;
+    background:var(--paper);
+    border:1px solid rgba(232,185,121,.7);
+    border-radius:20px;
+    box-shadow:0 25px 70px rgba(0,0,0,.3);
+}
+.login-logo {
+    display:block;
+    width:85px;
+    height:85px;
+    object-fit:contain;
+    margin:0 auto 15px;
+}
+.heading {text-align:center;margin-bottom:27px;}
+.heading h1 {
+    font:700 29px 'Playfair Display',serif;
+    color:var(--wine);
+}
+.heading p {font-size:12px;color:#806d70;margin-top:7px;}
+.form-group {margin-bottom:19px;}
+label {
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    color:var(--wine);
+    margin-bottom:8px;
+}
+select,input {
+    width:100%;
+    height:49px;
+    padding:0 14px;
+    border:1px solid #dfd0c8;
+    border-radius:9px;
+    background:white;
+    color:var(--ink);
+    font:13px 'Poppins',sans-serif;
+    outline:none;
+}
+select:focus,input:focus {
+    border-color:#c46b3a;
+    box-shadow:0 0 0 3px rgba(228,90,24,.1);
+}
+.password-wrap {position:relative;}
+.password-wrap input {padding-right:48px;}
+.toggle-password {
+    position:absolute;
+    right:13px;
+    top:50%;
+    transform:translateY(-50%);
+    border:0;
+    background:none;
+    color:#806d70;
+    cursor:pointer;
+}
+.login-btn {
+    width:100%;
+    height:50px;
+    border:0;
+    border-radius:30px;
+    background:linear-gradient(120deg,#e45a18,#c94310);
+    color:white;
+    font:600 14px 'Poppins',sans-serif;
+    cursor:pointer;
+    margin-top:8px;
+    transition:.25s;
+}
+.login-btn:hover {background:var(--gold);color:var(--dark);}
+.login-btn:disabled {opacity:.65;cursor:not-allowed;}
+.message {
+    display:none;
+    margin-top:17px;
+    padding:12px;
+    border-radius:8px;
+    font-size:12px;
+    text-align:center;
+}
+.message.error {display:block;background:#ffe9e6;color:#9b241b;}
+.message.success {display:block;background:#e8f5e9;color:#246b36;}
+.security-note {
+    margin-top:22px;
+    padding-top:17px;
+    border-top:1px solid #eaded5;
+    text-align:center;
+    font-size:10px;
+    color:#88777a;
+}
+footer {
+    padding:17px;
+    color:#ead9c7;
+    text-align:center;
+    font-size:10px;
+    letter-spacing:1px;
+}
+@media(max-width:500px) {
+    body {background-attachment:scroll;}
+    header {padding:12px 5%;}
+    .brand img {width:45px;height:45px;}
+    .brand h2 {font-size:15px;}
+    .brand small {font-size:8px;}
+    .home-link {font-size:11px;}
+    .login-card {padding:28px 21px;}
+    .heading h1 {font-size:25px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <img src="Student Logo .png" alt="Students Club Logo">
+        <div>
+            <h2>TNAU Students' Club</h2>
+            <small>Tamil Nadu Agricultural University, Coimbatore</small>
+        </div>
+</header>
+
+<main>
+    <section class="login-card">
+
+        <img class="login-logo" src="Wing logo.png" alt="Club Logo">
+
+        <div class="heading">
+            <h1>Club Login</h1>
+            <p>Secure access to the TNAU Students' Club dashboard</p>
+        </div>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label for="registeredClub">Registered Club</label>
+                <select id="registeredClub" required><option value="">Loading registered clubs...</option></select>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your registered email"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrap">
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <button type="button" class="toggle-password" id="togglePassword" aria-label="Show password">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                &nbsp; Login to Dashboard
+            </button>
+
+            <div id="loginMessage" class="message" role="alert"></div>
+
+        </form>
+
+        <div class="security-note">
+            <i class="fa-solid fa-shield-halved"></i>
+            Authorized Students' Club accounts only
+        </div>
+
+    </section>
+</main>
+
+<footer>
+    © 2026 TNAU STUDENTS' CLUB COIMBATORE
+</footer>
+
+<script>
+const SUPABASE_URL = "https://qhnprftpirissxeyftwc.supabase.co";
+
+// Paste the SAME public publishable key already used in your main-admin.html.
+// Never use your service_role or secret key here.
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_iNYKkAQh3wmmt2r63-lm2g_rO5EDwIt";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+const loginForm = document.getElementById("loginForm");
+const loginBtn = document.getElementById("loginBtn");
+const loginMessage = document.getElementById("loginMessage");
+const passwordInput = document.getElementById("password");
+
+const togglePassword = document.getElementById("togglePassword");
+
+async function loadRegisteredClubs() {
+    const select = document.getElementById("registeredClub");
+    select.disabled = true;
+    select.replaceChildren();
+    const loading = document.createElement("option");
+    loading.value = "";
+    loading.textContent = "Loading registered clubs...";
+    select.appendChild(loading);
+
+    const { data, error } = await supabaseClient
+        .from("clubs")
+        .select("id, name")
+        .order("name", { ascending: true });
+
+    select.replaceChildren();
+    const prompt = document.createElement("option");
+    prompt.value = "";
+    prompt.textContent = error ? "Unable to load clubs" : "Select your registered club";
+    select.appendChild(prompt);
+
+    const admin = document.createElement("option");
+    admin.value = "main_admin";
+    admin.textContent = "Main Admin";
+    select.appendChild(admin);
+
+    if (error) {
+        showMessage("Unable to load registered clubs. Check the public.clubs SELECT policy: " + error.message);
+        select.disabled = false;
+        return;
+    }
+
+    (data || []).forEach(club => {
+        const option = document.createElement("option");
+        option.value = club.id;
+        option.textContent = club.name;
+        select.appendChild(option);
+    });
+    select.disabled = false;
+}
+
+
+function showMessage(message, type = "error") {
+    loginMessage.textContent = message;
+    loginMessage.className = "message " + type;
+}
+
+togglePassword.addEventListener("click", function () {
+    const isPassword = passwordInput.type === "password";
+    passwordInput.type = isPassword ? "text" : "password";
+    togglePassword.innerHTML = isPassword
+        ? '<i class="fa-solid fa-eye-slash"></i>'
+        : '<i class="fa-solid fa-eye"></i>';
+    togglePassword.setAttribute(
+        "aria-label",
+        isPassword ? "Hide password" : "Show password"
+    );
+});
+
+loadRegisteredClubs();
+
+loginForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const selectedClub = document.getElementById("registeredClub").value;
+    const email = document.getElementById("email").value.trim();
+    const password = passwordInput.value;
+
+    if (!selectedClub || !email || !password) {
+        showMessage("Please complete all the login fields.");
+        return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking login...';
+    loginMessage.className = "message";
+
+    try {
+        const { data: authData, error: authError } =
+            await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
+
+        if (authError) throw authError;
+
+        const user = authData.user;
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("id, full_name, role, club_id, active")
+                .eq("id", user.id)
+                .single();
+
+        if (profileError || !profile) {
+            throw new Error("Your account profile was not found. Contact the Main Admin.");
+        }
+
+        if (profile.active !== true) {
+            throw new Error("Your account is inactive. Contact the Main Admin.");
+        }
+
+        // MAIN ADMIN LOGIN
+        if (selectedClub === "main_admin") {
+
+            if (profile.role !== "main_admin") {
+                throw new Error("This account is not authorized as Main Admin.");
+            }
+
+            showMessage("Login successful. Opening Main Admin Dashboard...", "success");
+
+            window.location.href = "main-admin.html";
+            return;
+        }
+
+        // CLUB ADMIN LOGIN
+        if (profile.role !== "club_admin" || !profile.club_id) {
+            throw new Error("This account is not authorized as a Club Admin.");
+        }
+
+        const { data: assignedClub, error: clubError } =
+            await supabaseClient
+                .from("clubs")
+                .select("id, name")
+                .eq("id", profile.club_id)
+                .single();
+
+        if (clubError || !assignedClub) {
+            throw new Error("Your assigned club could not be verified.");
+        }
+
+        if (assignedClub.id !== selectedClub) {
+            throw new Error("You selected the wrong club. Select your assigned club and try again.");
+        }
+
+        showMessage("Login successful. Opening your Club Dashboard...", "success");
+
+        window.location.href = "club-dashboard.html";
+
+    } catch (error) {
+
+        await supabaseClient.auth.signOut();
+
+        showMessage(error.message || "Login failed. Please check your details.");
+
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> &nbsp; Login to Dashboard';
+    }
+});
+</script>
+
+</body>
+</html>
