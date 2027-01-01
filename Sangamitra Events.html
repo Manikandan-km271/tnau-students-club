@@ -3545,6 +3545,20 @@ header::after {
 }
 #sangamitraUpcomingPublicBanner h2 { font-family: 'Cinzel Decorative', 'Cinzel', serif !important; color: #ffe196; }
 </style>
+<style id="mobile-performance-optimizations">
+@media (max-width: 768px), (pointer: coarse) {
+ .event-card { animation: none; }
+ .flying-scarecrow-bg { will-change: transform; }
+ .haunted-fog { filter: blur(9px); }
+ .mobile-scrolling .flying-scarecrow-bg,
+ .mobile-scrolling .flying-bg-3d-stage,
+ .mobile-scrolling .bg-bat, .mobile-scrolling .bg-bat *,
+ .mobile-scrolling [class*="bg-spider"],
+ .mobile-scrolling .spooky-model, .mobile-scrolling .header-spooky,
+ .mobile-scrolling .footer-spooky, .mobile-scrolling .hero-title h1,
+ .mobile-scrolling [class*="fog"] { animation-play-state: paused !important; }
+}
+</style>
 </head>
 
 <body>
@@ -4556,6 +4570,8 @@ function mapGeneralDashboardEvent(row) {
 let publishedClubEvents = [];
 let publishedGeneralEvents = [];
 let eventsRefreshBusy = false;
+let renderedEventSignature = "";
+let cachedClubNames = {};
 async function loadPublishedSangamitraEvents() {
     if (eventsRefreshBusy) return;
     eventsRefreshBusy = true;
@@ -4569,9 +4585,10 @@ async function loadPublishedSangamitraEvents() {
                 .eq("is_enabled", true).order("sort_order", {ascending:true}).order("created_at", {ascending:true})
         ]);
         if (clubResult.status === "fulfilled" && !clubResult.value.error) {
-            const clubNames = {};
+            const clubNames = {...cachedClubNames};
             if (namesResult.status === "fulfilled" && !namesResult.value.error)
                 (namesResult.value.data || []).forEach(club => { clubNames[club.id] = club.name; });
+            cachedClubNames = clubNames;
             publishedClubEvents = (clubResult.value.data || [])
                 .filter(row => String(row.event_category || "").trim().toLowerCase() === "sangamitra")
                 .map(row => mapDashboardEvent(row, clubNames));
@@ -4595,8 +4612,11 @@ async function loadPublishedSangamitraEvents() {
         const publishedNames = new Set([...clubEvents, ...publishedGeneralEvents].map(normalizedName));
         const remainingBaseEvents = BASE_SANGAMITRA_EVENTS.filter(event => !publishedNames.has(normalizedName(event)));
         events.splice(0, events.length, ...remainingBaseEvents, ...clubEvents, ...publishedGeneralEvents);
-        displayEvents();
-        filterEvents();
+        const signature = JSON.stringify(events);
+        if (signature !== renderedEventSignature) {
+            displayEvents();
+            filterEvents();
+        }
     } finally {
         eventsRefreshBusy = false;
     }
@@ -4730,6 +4750,7 @@ function createEventCard(event) {
 ========================================================= */
 
 function displayEvents() {
+    renderedEventSignature = JSON.stringify(events);
 
     const onGrid = document.getElementById("onStageGrid");
     const offGrid = document.getElementById("offStageGrid");
@@ -4739,18 +4760,24 @@ function displayEvents() {
     offGrid.innerHTML = "";
     generalGrid.innerHTML = "";
 
+    const onFragment = document.createDocumentFragment();
+    const offFragment = document.createDocumentFragment();
+    const generalFragment = document.createDocumentFragment();
     events.forEach(event => {
         const card = createEventCard(event);
 
         if (event.category === "on-stage") {
-            onGrid.appendChild(card);
+            onFragment.appendChild(card);
         } else if (event.category === "off-stage") {
-            offGrid.appendChild(card);
+            offFragment.appendChild(card);
         } else if (event.category === "general") {
-            generalGrid.appendChild(card);
+            generalFragment.appendChild(card);
         }
     });
 
+    onGrid.appendChild(onFragment);
+    offGrid.appendChild(offFragment);
+    generalGrid.appendChild(generalFragment);
     const onCount = events.filter(e => e.category === "on-stage").length;
     const offCount = events.filter(e => e.category === "off-stage").length;
     const generalCount = events.filter(e => e.category === "general").length;
@@ -4845,7 +4872,8 @@ filterButtons.forEach(button => {
     });
 });
 
-searchInput.addEventListener("input", filterEvents);
+let searchTimer;
+searchInput.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(filterEvents, 100); });
 clubFilter.addEventListener("change", filterEvents);
 
 /* =========================================================
@@ -4895,6 +4923,7 @@ document.addEventListener("click",event => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (typeof THREE === "undefined") return;
 
+    const mobilePerformance = window.matchMedia("(max-width: 768px), (pointer: coarse)").matches;
     const canvas = document.getElementById("scene3d");
     const hero = canvas.parentElement;
     const moonGlow = document.getElementById("moonGlow");
@@ -4902,12 +4931,12 @@ document.addEventListener("click",event => {
     let renderer;
 
     try {
-        renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: !mobilePerformance });
     } catch (err) {
         return; /* no WebGL: the CSS banner still looks fine */
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobilePerformance ? 1 : 2));
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
@@ -5711,11 +5740,12 @@ document.addEventListener("click",event => {
         visible = entries[0].isIntersecting;
     }).observe(hero);
 
-    function animate() {
-
+    let lastFrame = -Infinity;
+    function animate(now = performance.now()) {
         requestAnimationFrame(animate);
-
-        if (!visible || document.hidden) return;
+        if (!visible || document.hidden || (mobilePerformance && document.documentElement.classList.contains("mobile-scrolling"))) return;
+        if (mobilePerformance && now - lastFrame < 33) return;
+        lastFrame = now;
 
         const t = clock.getElapsedTime();
         const motion = reduceMotion ? 0 : 1;
@@ -6062,7 +6092,7 @@ inlineForm.addEventListener("submit",async e=>{
     const SUPABASE_URL = "https://qhnprftpirissxeyftwc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_iNYKkAQh3wmmt2r63-lm2g_rO5EDwIt";
     if (!window.supabase || !window.supabase.createClient) return;
-    const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    const db = eventsDb;
     async function refreshRulesBook(){
         try {
             const {data,error}=await db.from("sangamitra_public_documents")
@@ -6079,7 +6109,8 @@ inlineForm.addEventListener("submit",async e=>{
     db.channel("sangamitra-rules-book-events")
         .on("postgres_changes",{event:"*",schema:"public",table:"sangamitra_public_documents"},refreshRulesBook)
         .subscribe();
-    window.setInterval(refreshRulesBook,30000);
+    window.setInterval(() => { if (!document.hidden) refreshRulesBook(); },30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshRulesBook(); });
 })();
 </script>
 
@@ -6171,6 +6202,7 @@ inlineForm.addEventListener("submit",async e=>{
     }
 
     function triggerStrike() {
+        if (document.hidden || document.documentElement.classList.contains("mobile-scrolling")) { setTimeout(triggerStrike, 3000); return; }
         createLightningBolt();
         svg.classList.add("is-striking");
         flash.classList.remove("is-afterglow");
@@ -6205,7 +6237,7 @@ inlineForm.addEventListener("submit",async e=>{
         }, 560);
 
         // Next strike between 2.8s and 7.2s
-        const nextDelay = 2800 + Math.random() * 4400;
+        const nextDelay = window.matchMedia("(max-width: 768px), (pointer: coarse)").matches ? 9000 + Math.random() * 7000 : 2800 + Math.random() * 4400;
         setTimeout(triggerStrike, nextDelay);
     }
 
@@ -6229,5 +6261,17 @@ inlineForm.addEventListener("submit",async e=>{
 })();
 </script>
 
+<script>
+(function(){
+ const mobile = matchMedia("(max-width: 768px), (pointer: coarse)");
+ let timer;
+ window.addEventListener("scroll", function(){
+   if (!mobile.matches) return;
+   document.documentElement.classList.add("mobile-scrolling");
+   clearTimeout(timer);
+   timer = setTimeout(() => document.documentElement.classList.remove("mobile-scrolling"), 160);
+ }, {passive:true});
+})();
+</script>
 </body>
 </html>
