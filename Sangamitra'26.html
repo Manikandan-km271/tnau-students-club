@@ -3,24 +3,22 @@
 
 <head>
 
-     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>TNAU Students Club</title>
-
-    <link rel="icon" type="image/png" sizes="150x150" href="Wing logo.png">
-<link rel="icon" type="image/png" sizes="192x192" href="Wing logo.png">
-<link rel="apple-touch-icon" href="Wing logo.png">
+    <link rel="icon" type="image/png" href="sangamitra-favicon.png">
+<link rel="apple-touch-icon" href="sangamitra-favicon.png">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Sangamitra'26 | TNAU Students Club</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Oswald:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2657,9 +2655,150 @@ header::after {
 @media(max-width:650px){.sangamitra-carousel-section{width:calc(100% - 20px);padding:15px;border-radius:16px;margin:26px auto}.sangamitra-carousel-track{aspect-ratio:4/3;min-height:190px}.sangamitra-carousel-arrow{width:34px;height:34px;font-size:24px}.sangamitra-carousel-arrow.prev{left:8px}.sangamitra-carousel-arrow.next{right:8px}.sangamitra-carousel-slide figcaption{padding:32px 14px 22px}}
 @media(prefers-reduced-motion:reduce){.sangamitra-carousel-slide,.sangamitra-carousel-arrow,.sangamitra-carousel-dots button{transition:none!important}}
 
+
+/* Mobile rendering optimization: preserve the Halloween artwork and controls. */
+.perf-offscreen, .perf-offscreen *,
+html.perf-tab-hidden .haunted-bg-layer *,
+html.perf-tab-hidden .hero-title h1,
+html.perf-tab-hidden .header-spooky,
+html.perf-tab-hidden .footer-spooky,
+html.perf-tab-hidden .spooky-model,
+html.perf-tab-hidden .sangamitra-logo-3d,
+html.perf-tab-hidden .logo-3d-glint,
+html.perf-tab-hidden .points-spooky-decor span,
+html.perf-tab-hidden .marquee-track,
+html.perf-tab-hidden .marquee-label i {
+    animation-play-state: paused !important;
+}
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+    /* Panels are already almost opaque; avoid sampling the moving background. */
+    header, .live-marquee, .about-text, .sangamitra-live-section,
+    .main-points-panel, .sangamitra-carousel-arrow {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    .haunted-bg-layer { contain: paint; }
+    .flying-bg-3d-stage { will-change: auto; }
+    .flying-scarecrow-bg { will-change: transform; }
+    .haunted-fog { filter: blur(10px); }
+    /* Animate the two mobile spider threads and their bodies without changing layout height. */
+    .bg-spider-thread { height: 110px; transform-origin: top; }
+    .bg-spider-drop-1 .bg-spider-thread { animation-name: perfThread1; }
+    .bg-spider-drop-2 .bg-spider-thread { animation-name: perfThread2; }
+    .bg-spider-drop-1 .bg-spider-body { animation: spiderLegWiggle 1.1s ease-in-out infinite alternate, perfSpider1 12s ease-in-out infinite; }
+    .bg-spider-drop-2 .bg-spider-body { animation: spiderLegWiggle 1.1s ease-in-out infinite alternate, perfSpider2 15s ease-in-out infinite 2s; }
+    @keyframes perfThread1 { 0%,100%{transform:scaleY(.6364)} 35%{transform:scaleY(2)} 60%{transform:scaleY(1.3636)} 82%{transform:scaleY(2.3636)} }
+    @keyframes perfThread2 { 0%,100%{transform:scaleY(1.0909)} 40%{transform:scaleY(2.5455)} 72%{transform:scaleY(.8636)} }
+    @keyframes perfSpider1 { 0%,100%{translate:0 -40px} 35%{translate:0 110px} 60%{translate:0 40px} 82%{translate:0 150px} }
+    @keyframes perfSpider2 { 0%,100%{translate:0 10px} 40%{translate:0 170px} 72%{translate:0 -15px} }
+    .horror-lightning-svg { filter: drop-shadow(0 0 6px #d6f0ff) drop-shadow(0 0 14px rgba(82,178,255,.75)); }
+    /* Use the existing vignette without costly full-screen procedural grain. */
+    body::after { background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
+    /* Pause only decorative movement during touch scrolling; resume at rest. */
+    html.perf-scrolling .haunted-bg-layer *,
+    html.perf-scrolling .header-spooky,
+    html.perf-scrolling .footer-spooky,
+    html.perf-scrolling .spooky-model,
+    html.perf-scrolling .sangamitra-logo-3d,
+    html.perf-scrolling .logo-3d-glint,
+    html.perf-scrolling .points-spooky-decor span,
+    html.perf-scrolling .hero-title h1 {
+        animation-play-state: paused !important;
+    }
+    html.perf-scrolling .horror-lightning-flash,
+    html.perf-scrolling .horror-lightning-svg { opacity: 0 !important; }
+    html.perf-scrolling .flying-scarecrow-bg.is-lit { filter: brightness(.76) contrast(1.16) saturate(1.12) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .marquee-label i, .bg-spider-thread, .bg-spider-body { animation: none !important; }
+}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+/* Shared async library loading and public refresh lifecycle. */
+window.SangamitraPerformance = (() => {
+    const mobile = window.matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)');
+    const scripts = new Map();
+    function library(url, ready) {
+        if (ready()) return Promise.resolve();
+        if (!scripts.has(url)) {
+            const promise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = url; script.async = true;
+                script.onload = () => ready() ? resolve() : reject(new Error('Library unavailable: ' + url));
+                script.onerror = () => reject(new Error('Unable to load ' + url));
+                document.head.appendChild(script);
+            }).catch(error => { scripts.delete(url); throw error; });
+            scripts.set(url, promise);
+        }
+        return scripts.get(url);
+    }
+    let dbPromise;
+    const getDb = () => dbPromise ||= library(
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', () => !!window.supabase?.createClient
+    ).then(() => window.supabase.createClient(
+        'https://qhnprftpirissxeyftwc.supabase.co',
+        'sb_publishable_iNYKkAQh3wmmt2r63-lm2g_rO5EDwIt'
+    )).catch(error => { dbPromise = null; throw error; });
+
+    function watch(db, channel, table, task, interval) {
+        let running = false, pending = false, timer = null;
+        async function run() {
+            if (document.hidden) return;
+            if (running) { pending = true; return; }
+            running = true;
+            try { await task(); }
+            finally {
+                running = false;
+                if (pending && !document.hidden) { pending = false; run(); }
+            }
+        }
+        function stop() { clearInterval(timer); timer = null; }
+        function start() {
+            stop();
+            if (!document.hidden) { run(); timer = setInterval(run, interval); }
+        }
+        db.channel(channel)
+            .on('postgres_changes', {event:'*', schema:'public', table}, run)
+            .subscribe(status => { if (status === 'SUBSCRIBED') run(); });
+        document.addEventListener('visibilitychange', start);
+        start();
+    }
+
+    function near(element, callback, margin = '120px') {
+        if (!element) return;
+        if (!('IntersectionObserver' in window)) { callback(true); return; }
+        new IntersectionObserver(entries => callback(entries[0].isIntersecting), {rootMargin:margin}).observe(element);
+    }
+
+    let scrolling = false, scrollTimer;
+    function updateVisibility() {
+        document.documentElement.classList.toggle('perf-tab-hidden', document.hidden);
+    }
+    document.addEventListener('visibilitychange', updateVisibility);
+    updateVisibility();
+    window.addEventListener('scroll', () => {
+        if (!mobile.matches) return;
+        if (!scrolling) {
+            scrolling = true;
+            document.documentElement.classList.add('perf-scrolling');
+            document.dispatchEvent(new Event('sangamitra-motion-change'));
+        }
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+            scrolling = false;
+            document.documentElement.classList.remove('perf-scrolling');
+            document.dispatchEvent(new Event('sangamitra-motion-change'));
+        }, 160);
+    }, {passive:true});
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.event-hero, .live-marquee, .header-spooky-decor, .footer-spooky-decor, .spooky-model, .sangamitra-logo-tilt-wrap, .points-spooky-decor')
+            .forEach(el => near(el, value => el.classList.toggle('perf-offscreen', !value), '60px'));
+    });
+    // Start network fetch early, without blocking HTML parsing or paint.
+    getDb().catch(error => console.warn('Supabase initial load:', error.message));
+    return {mobile, library, getDb, watch, near, isScrolling:() => scrolling};
+})();
+</script>
 </head>
 
 <body>
@@ -3025,7 +3164,7 @@ header::after {
                 <div class="sangamitra-logo-3d" id="sangamitraLogo3d">
                     <div class="sangamitra-logo-orbit" aria-hidden="true"></div>
                     <div class="sangamitra-logo-disc">
-                        <img class="sangamitra-logo" id="sangamitraPublicLogo" src="./sangamitra-logo.png" alt="Sangamitra’26 Logo" loading="lazy">
+                        <img class="sangamitra-logo" id="sangamitraPublicLogo" src="./sangamitra-logo.png" alt="Sangamitra’26 Logo" loading="lazy" decoding="async">
                     </div>
                     <span class="logo-3d-glint" aria-hidden="true"></span>
                 </div>
@@ -3073,15 +3212,15 @@ header::after {
         </div>
         <div class="photo-grid">
             <figure class="photo-card">
-                <img src="./SM25.png" alt="Sangamitra’26 event photograph one" loading="lazy">
+                <img src="./sangamitra-photo-1.webp" decoding="async" width="1371" height="914" alt="Sangamitra’26 event photograph one" loading="lazy">
                 <figcaption>The Celebration</figcaption>
             </figure>
             <figure class="photo-card">
-                <img src="./SM25(2).png" alt="Sangamitra’26 event photograph two" loading="lazy">
+                <img src="./sangamitra-photo-2.webp" decoding="async" width="1371" height="914" alt="Sangamitra’26 event photograph two" loading="lazy">
                 <figcaption>Moments of Mystery</figcaption>
             </figure>
             <figure class="photo-card">
-                <img src="./SM25(3).png" alt="Sangamitra’26 event photograph three" loading="lazy">
+                <img src="./sangamitra-photo-3.webp" decoding="async" width="1371" height="914" alt="Sangamitra’26 event photograph three" loading="lazy">
                 <figcaption>Together We Celebrate</figcaption>
             </figure>
         </div>
@@ -3146,8 +3285,6 @@ header::after {
 
 </footer>
 
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
 
@@ -3229,9 +3366,26 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
 /* THREE.JS 3D HALLOWEEN SCENE (haunted house, tree, pumpkins, witch, spider, bats) */
 
 (function () {
+    const perf = window.SangamitraPerformance;
+    const banner = document.getElementById('scene3d')?.parentElement;
+    let starting = false, initialized = false;
+    perf.near(banner, visible => {
+        if (!visible || starting || initialized) return;
+        starting = true;
+        perf.library('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', () => !!window.THREE)
+            .then(() => {
+                // Let the text/controls paint before building the GPU scene.
+                initialized = true;
+                const run = () => { try { initialize(); } catch (error) { console.warn("3D scene initialization failed:", error); } };
+                if ('requestIdleCallback' in window) requestIdleCallback(run, {timeout:1000});
+                else setTimeout(run, 0);
+            }).catch(error => { console.warn('3D scene unavailable:', error.message); })
+            .finally(() => { starting = false; });
+    }, '100px');
 
+    function initialize() {
     if (typeof THREE === "undefined") return;
-
+    const mobileScene = perf.mobile.matches;
     const canvas = document.getElementById("scene3d");
     const hero = canvas.parentElement;
     const moonGlow = document.getElementById("moonGlow");
@@ -3239,12 +3393,12 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
     let renderer;
 
     try {
-        renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: !mobileScene, powerPreference: mobileScene ? "low-power" : "default" });
     } catch (err) {
         return; /* no WebGL: the CSS banner still looks fine */
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileScene ? 1.25 : 2));
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
@@ -3298,7 +3452,7 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
     const moon = new THREE.Group();
 
     moon.add(new THREE.Mesh(
-        new THREE.SphereGeometry(2.3, 48, 36),
+        new THREE.SphereGeometry(2.3, mobileScene ? 28 : 48, mobileScene ? 20 : 36),
         new THREE.MeshStandardMaterial({ color: 0xf6a77f, emissive: 0xd9683a, emissiveIntensity: 0.65, roughness: 0.9 })
     ));
 
@@ -3398,8 +3552,9 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
     }
 
     function skinTexture() {
-        const c = makeCanvas(2048, 1024);
+        const c = makeCanvas(mobileScene ? 1024 : 2048, mobileScene ? 512 : 1024);
         const x = c.getContext("2d");
+        if (mobileScene) x.scale(0.5, 0.5);
 
         const g = x.createLinearGradient(0, 0, 0, 1024);
         g.addColorStop(0, "#b03a08");
@@ -3445,7 +3600,7 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
     /* ---------- PUMPKIN GEOMETRY (ribbed, dimpled) ---------- */
 
     const pumpkinGeo = (function () {
-        const g = new THREE.SphereGeometry(1, 72, 48);
+        const g = new THREE.SphereGeometry(1, mobileScene ? 40 : 72, mobileScene ? 28 : 48);
         const p = g.attributes.position;
 
         for (let i = 0; i < p.count; i++) {
@@ -3479,7 +3634,7 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
     const realMat = new THREE.MeshStandardMaterial({
         map: skinTexture(),
         emissive: 0xffffff,
-        emissiveMap: emitTexture(2048, 1024, { slant: 1, teeth: 6 }),
+        emissiveMap: emitTexture(mobileScene ? 1024 : 2048, mobileScene ? 512 : 1024, { slant: 1, teeth: 6 }),
         emissiveIntensity: 1,
         roughness: 0.45
     });
@@ -3505,7 +3660,7 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
             color: 0x090305,
             roughness: 0.75,
             emissive: 0xffffff,
-            emissiveMap: emitTexture(1024, 512, o)
+            emissiveMap: emitTexture(mobileScene ? 512 : 1024, mobileScene ? 256 : 512, o)
         });
     });
 
@@ -3927,7 +4082,7 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
 
     /* ---------- EMBERS ---------- */
 
-    const emberCount = 90;
+    const emberCount = mobileScene ? 48 : 90;
     const emberGeo = new THREE.BufferGeometry();
     const emberPos = new Float32Array(emberCount * 3);
     const emberSeed = [];
@@ -4024,13 +4179,23 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
     }
 
     layout();
-    window.addEventListener("resize", layout);
+    let resizeFrame = 0;
+    let needsRender = true;
+    window.addEventListener("resize", () => {
+        if (resizeFrame) return;
+        resizeFrame = requestAnimationFrame(() => {
+            resizeFrame = 0;
+            layout();
+            needsRender = true;
+            syncAnimation();
+        });
+    }, {passive:true});
 
     /* ---------- MOUSE PARALLAX ---------- */
 
     let targetX = 0, targetY = 0;
 
-    if (!reduceMotion) {
+    if (!reduceMotion && canHover) {
         hero.addEventListener("mousemove", function (e) {
             const r = hero.getBoundingClientRect();
             targetX = ((e.clientX - r.left) / r.width - 0.5) * 2;
@@ -4042,18 +4207,35 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
     /* ---------- ANIMATE ---------- */
 
     const clock = new THREE.Clock();
-    let visible = true;
+    let visible = false, contextLost = false, frameId = 0, lastFrame = -Infinity;
+    const frameInterval = mobileScene ? 1000 / 30 : 0;
+    function shouldRun() {
+        return visible && !contextLost && !document.hidden && (!mobileScene || !perf.isScrolling()) && (!reduceMotion || needsRender);
+    }
+    function syncAnimation() {
+        if (shouldRun()) {
+            if (!frameId) frameId = requestAnimationFrame(animate);
+        } else if (frameId) {
+            cancelAnimationFrame(frameId);
+            frameId = 0;
+        }
+    }
+    perf.near(hero, value => { visible = value; syncAnimation(); }, '0px');
+    document.addEventListener('visibilitychange', syncAnimation);
+    document.addEventListener('sangamitra-motion-change', syncAnimation);
+    canvas.addEventListener('webglcontextlost', () => {
+        contextLost = true;
+        if (frameId) cancelAnimationFrame(frameId);
+        frameId = 0;
+    });
+    canvas.addEventListener('webglcontextrestored', () => { contextLost = false; needsRender = true; syncAnimation(); });
 
-    new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-    }).observe(hero);
-
-    function animate() {
-
-        requestAnimationFrame(animate);
-
-        if (!visible || document.hidden) return;
-
+    function animate(now) {
+        frameId = 0;
+        if (!shouldRun()) return;
+        if (now - lastFrame < frameInterval - 1) { syncAnimation(); return; }
+        const frameScale = Math.min(3, (now - lastFrame) / (1000 / 60)) || 1;
+        lastFrame = now;
         const t = clock.getElapsedTime();
         const motion = reduceMotion ? 0 : 1;
 
@@ -4120,17 +4302,19 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
         /* embers */
         const p = emberGeo.attributes.position;
         for (let i = 0; i < emberCount; i++) {
-            let y = p.getY(i) + emberSeed[i] * 0.012 * motion;
+            let y = p.getY(i) + emberSeed[i] * 0.012 * motion * frameScale;
             if (y > 4.6) y = -4.6;
             p.setY(i, y);
         }
         p.needsUpdate = true;
 
         renderer.render(scene, camera);
+        needsRender = false;
+        syncAnimation();
     }
 
-    animate();
-
+    syncAnimation();
+    } // initialize
 })();
 
 </script>
@@ -4156,6 +4340,7 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
         "Official points table and verified results will be announced here."
     ];
 
+    let marqueeSignature = "";
     function renderMarquee(messages) {
         const cleanMessages = (Array.isArray(messages) ? messages : [])
             .map(message => String(message).trim())
@@ -4165,6 +4350,9 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
             ? cleanMessages
             : ["No new live updates at the moment. Please check back soon."];
 
+        const signature = JSON.stringify(finalMessages);
+        if (signature === marqueeSignature) return;
+        marqueeSignature = signature;
         track.replaceChildren();
 
         // Two identical sets create a seamless continuous ticker.
@@ -4190,11 +4378,50 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
 
 
 <script>
-(() => {
- const db = window.supabase.createClient("https://qhnprftpirissxeyftwc.supabase.co", "sb_publishable_iNYKkAQh3wmmt2r63-lm2g_rO5EDwIt");
+(async () => {
+ const perf = window.SangamitraPerformance;
  const houses = ["Blue", "Green", "Orange", "Pink"];
  const colors = {Blue:"#3478d4", Green:"#2e9d59", Orange:"#e58a28", Pink:"#d65b91"};
  let totalChart = null, categoryChart = null, refreshing = false;
+ let latestScores = null, tableSignature = "", chartSignature = "", chartNear = false, chartLoading = false;
+ let db;
+ try { db = await perf.getDb(); }
+ catch (error) {
+    console.error("Sangamitra public data unavailable:", error);
+    const body = document.getElementById("publicHousePointsBody");
+    if (body) body.innerHTML = '<tr><td class="main-points-empty" colspan="6">Unable to load live standings. Please reload.</td></tr>';
+    return;
+ }
+ async function drawCharts() {
+    if (!chartNear || document.hidden || !latestScores || chartLoading) return;
+    if (chartSignature === latestScores.signature && totalChart && categoryChart) return;
+    chartLoading = true;
+    try {
+        await perf.library('https://cdn.jsdelivr.net/npm/chart.js', () => !!window.Chart);
+        if (!chartNear || document.hidden || !latestScores) return;
+        const {off,on,rally,totals,signature} = latestScores;
+        const totalCanvas = document.getElementById("houseTotalChart");
+        const categoryCanvas = document.getElementById("houseCategoryChart");
+        if (!totalCanvas || !categoryCanvas) return;
+        if (!totalChart) {
+            totalChart = new Chart(totalCanvas,{type:"bar",data:{labels:houses,datasets:[{label:"Total Points",data:totals,backgroundColor:houses.map(n=>colors[n]),borderRadius:8}]},options:{responsive:true,animation:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+        } else {
+            totalChart.data.datasets[0].data = totals;
+            totalChart.update('none');
+        }
+        if (!categoryChart) {
+            categoryChart = new Chart(categoryCanvas,{type:"bar",data:{labels:houses,datasets:[{label:"Off Stage",data:off,backgroundColor:"#c97831",borderRadius:6},{label:"On Stage",data:on,backgroundColor:"#681b25",borderRadius:6},{label:"Rally",data:rally,backgroundColor:"#7055b0",borderRadius:6}]},options:{responsive:true,animation:false,plugins:{legend:{position:"bottom"}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+        } else {
+            [off,on,rally].forEach((values,i) => {categoryChart.data.datasets[i].data = values;});
+            categoryChart.update('none');
+        }
+        chartSignature = signature;
+    } catch (error) { console.warn("Sangamitra charts unavailable:", error); }
+    finally { chartLoading = false; }
+ }
+ perf.near(document.getElementById("pointsTable"), value => { chartNear = value; if (value) drawCharts(); }, '500px');
+ // Once initialized, both charts keep updating together whenever visible or refreshed.
+ document.addEventListener('visibilitychange', () => { if (!document.hidden) drawCharts(); });
  const escapeText = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  async function refreshPublicPoints() {
    const body = document.getElementById("publicHousePointsBody");
@@ -4219,30 +4446,24 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
      });
      rows.sort((a,b) => (b.total_points - a.total_points) || (a.__houseIndex - b.__houseIndex));
      const placeLabels = ["1st Place", "2nd Place", "3rd Place", "4th Place"];
+     const signature = JSON.stringify(rows.map(r => [r.house_name,r.off_stage_points,r.on_stage_points,r.rally_points]));
+     if (signature !== tableSignature) {
      body.innerHTML = rows.map((r,i) => `<tr><td>${placeLabels[i]}</td><td><span class="house-name house-${String(r.house_name).toLowerCase()}">${escapeText(r.house_name)}</span></td><td>${r.off_stage_points}</td><td>${r.on_stage_points}</td><td>${r.rally_points}</td><td class="house-total">${r.total_points}</td></tr>`).join("");
-     const off = houses.map(n => Number((records.find(x => String(x.house_name||"").toLowerCase()===n.toLowerCase())||{}).off_stage_points||0));
-     const on = houses.map(n => Number((records.find(x => String(x.house_name||"").toLowerCase()===n.toLowerCase())||{}).on_stage_points||0));
-     const rally = houses.map(n => Number((records.find(x => String(x.house_name||"").toLowerCase()===n.toLowerCase())||{}).rally_points||0));
-     const totals = off.map((v,i) => v + on[i] + rally[i]);
-     const totalCanvas = document.getElementById("houseTotalChart");
-     const categoryCanvas = document.getElementById("houseCategoryChart");
-     if (typeof Chart !== "undefined" && totalCanvas && categoryCanvas) {
-       if (totalChart) totalChart.destroy();
-       if (categoryChart) categoryChart.destroy();
-       totalChart = new Chart(totalCanvas,{type:"bar",data:{labels:houses,datasets:[{label:"Total Points",data:totals,backgroundColor:houses.map(n=>colors[n]),borderRadius:8}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
-       categoryChart = new Chart(categoryCanvas,{type:"bar",data:{labels:houses,datasets:[{label:"Off Stage",data:off,backgroundColor:"#c97831",borderRadius:6},{label:"On Stage",data:on,backgroundColor:"#681b25",borderRadius:6},{label:"Rally",data:rally,backgroundColor:"#7055b0",borderRadius:6}]},options:{responsive:true,plugins:{legend:{position:"bottom"}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+     tableSignature = signature;
      }
+     const off = houses.map(n => rows.find(r => r.house_name === n).off_stage_points);
+     const on = houses.map(n => rows.find(r => r.house_name === n).on_stage_points);
+     const rally = houses.map(n => rows.find(r => r.house_name === n).rally_points);
+     const totals = off.map((v,i) => v + on[i] + rally[i]);
+     latestScores = {off,on,rally,totals,signature};
+     drawCharts();
    } catch (error) {
      console.error("Sangamitra public points refresh failed:", error);
-     body.innerHTML = `<tr><td colspan="6" class="main-points-empty">Unable to load live standings: ${escapeText(error.message || error)}. Please check the public SELECT policy for sangamitra_house_points.</td></tr>`;
+     if (!tableSignature) body.innerHTML = `<tr><td colspan="6" class="main-points-empty">Unable to load live standings: ${escapeText(error.message || error)}. Please check the public SELECT policy for sangamitra_house_points.</td></tr>`;
    } finally { refreshing = false; }
  }
- refreshPublicPoints();
- // Realtime gives near-instant updates; polling remains as a reliable fallback.
- db.channel("sangamitra-public-house-points")
-   .on("postgres_changes", {event:"*",schema:"public",table:"sangamitra_house_points"}, refreshPublicPoints)
-   .subscribe(status => { if (status === "SUBSCRIBED") refreshPublicPoints(); });
- window.setInterval(refreshPublicPoints, 15000);
+ // Retain realtime and the 15-second visible-tab polling fallback.
+ perf.watch(db,"sangamitra-public-house-points","sangamitra_house_points",refreshPublicPoints,15000);
 })();
 </script>
 
@@ -4252,22 +4473,54 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
    PUBLIC SANGAMITRA SETTINGS — Supabase published controls
    Reads the same sangamitra_page_settings row edited by Main Admin.
    ============================================================ */
-(function setupPublishedSangamitraSettings(){
-  const SUPABASE_URL = "https://qhnprftpirissxeyftwc.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_iNYKkAQh3wmmt2r63-lm2g_rO5EDwIt";
-  if (!window.supabase || !window.supabase.createClient) return;
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+(async function setupPublishedSangamitraSettings(){
+  const perf = window.SangamitraPerformance;
+  let db;
+  try { db = await perf.getDb(); } catch(error) { console.warn('Sangamitra settings unavailable:',error); return; }
   const $ = id => document.getElementById(id);
-  const setText = (id, value) => { const el=$(id); if(el && value) el.textContent=value; };
+  const setText = (id, value) => { const el=$(id); if(el && value && el.textContent!==String(value)) el.textContent=value; };
   let pointsDeepLinkHandled = false;
   let carouselTimer = null;
   let carouselIndex = 0;
   let carouselImages = [];
   let carouselSignature = "";
+  let settingsSignature = "";
+  let carouselNear = false, carouselEnabled = false, carouselSeconds = 5;
+  const carouselMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const carouselRoot = $('sangamitraCarousel');
+  let carouselHover = false, carouselFocus = false;
+  function ensureCarouselImage(index) {
+    const image = $('sangamitraCarouselTrack')?.children[index]?.querySelector('img');
+    if (image && image.dataset.src) {
+      image.src = image.dataset.src;
+      delete image.dataset.src;
+    }
+  }
+  function loadNearbySlides() {
+    if (!carouselNear || document.hidden || !carouselEnabled || !carouselImages.length) return;
+    ensureCarouselImage(carouselIndex);
+    if (carouselImages.length>1 && !carouselMotion.matches) ensureCarouselImage((carouselIndex+1)%carouselImages.length);
+  }
+  function stopAuto() { if(carouselTimer){clearInterval(carouselTimer);carouselTimer=null;} }
+  function syncAuto() {
+    const shouldPlay = carouselNear && !document.hidden && carouselEnabled && carouselImages.length>1 &&
+      !carouselMotion.matches && !carouselHover && !carouselFocus;
+    if (!shouldPlay) stopAuto();
+    else if (!carouselTimer) carouselTimer=setInterval(()=>showCarouselSlide(carouselIndex+1),carouselSeconds*1000);
+  }
+  perf.near(carouselRoot, value => { carouselNear=value; loadNearbySlides(); syncAuto(); }, '120px');
+  document.addEventListener('visibilitychange',()=>{loadNearbySlides();syncAuto();});
+  if (carouselRoot) {
+    carouselRoot.onmouseenter=()=>{carouselHover=true;syncAuto();};
+    carouselRoot.onmouseleave=()=>{carouselHover=false;syncAuto();};
+    carouselRoot.onfocusin=()=>{carouselFocus=true;syncAuto();};
+    carouselRoot.onfocusout=e=>{if(!carouselRoot.contains(e.relatedTarget)){carouselFocus=false;syncAuto();}};
+  }
   function showCarouselSlide(index){
     const track=$('sangamitraCarouselTrack'), dots=$('sangamitraCarouselDots');
     if(!track || !dots || !carouselImages.length) return;
     carouselIndex=(index+carouselImages.length)%carouselImages.length;
+    if (carouselNear) loadNearbySlides();
     Array.from(track.children).forEach((slide,i)=>slide.classList.toggle('is-active',i===carouselIndex));
     Array.from(dots.children).forEach((dot,i)=>{
       dot.classList.toggle('is-active',i===carouselIndex);
@@ -4292,7 +4545,9 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
     const title=$('sangamitraCarouselTitle');
     if(title) title.textContent=titleText;
     section.style.display=enabled && carouselImages.length ? '' : 'none';
-    if(carouselTimer){clearInterval(carouselTimer);carouselTimer=null;}
+    stopAuto();
+    carouselEnabled=enabled;
+    carouselSeconds=seconds;
     if(!enabled || !carouselImages.length) return;
     track.innerHTML=''; dots.innerHTML='';
     carouselImages.forEach((item,index)=>{
@@ -4300,37 +4555,34 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
       figure.className='sangamitra-carousel-slide'+(index===0?' is-active':'');
       figure.setAttribute('aria-label','Slide '+(index+1)+' of '+carouselImages.length);
       const image=document.createElement('img');
-      image.src=item.url; image.alt=String(item.alt || item.caption || ('Sangamitra photograph '+(index+1)));
-      image.loading=index===0?'eager':'lazy'; image.decoding='async';
+      image.dataset.src=item.url; image.alt=String(item.alt || item.caption || ('Sangamitra photograph '+(index+1)));
+      image.decoding='async';
       figure.appendChild(image);
       if(item.caption){const caption=document.createElement('figcaption');caption.textContent=String(item.caption);figure.appendChild(caption);}
       track.appendChild(figure);
       const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Show image '+(index+1));
-      dot.addEventListener('click',()=>showCarouselSlide(index));dots.appendChild(dot);
+      dot.addEventListener('click',()=>{ensureCarouselImage(index);showCarouselSlide(index);});dots.appendChild(dot);
     });
     carouselIndex=0; showCarouselSlide(0);
-    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const startAuto=()=>{if(!reduced && carouselImages.length>1 && !carouselTimer) carouselTimer=window.setInterval(()=>showCarouselSlide(carouselIndex+1),seconds*1000);};
-    const stopAuto=()=>{if(carouselTimer){clearInterval(carouselTimer);carouselTimer=null;}};
-    if(carouselImages.length>1){if(!reduced) carouselTimer=window.setInterval(()=>showCarouselSlide(carouselIndex+1),seconds*1000);}
+    loadNearbySlides(); syncAuto();
     const prev=$('sangamitraCarouselPrev'), next=$('sangamitraCarouselNext');
-    if(prev) prev.onclick=()=>showCarouselSlide(carouselIndex-1);
-    if(next) next.onclick=()=>showCarouselSlide(carouselIndex+1);
-    const root=$('sangamitraCarousel');
-    if(root){root.onmouseenter=stopAuto;root.onmouseleave=startAuto;root.onfocusin=stopAuto;root.onfocusout=startAuto;}
+    if(prev) prev.onclick=()=>{ensureCarouselImage((carouselIndex-1+carouselImages.length)%carouselImages.length);showCarouselSlide(carouselIndex-1);};
+    if(next) next.onclick=()=>{ensureCarouselImage((carouselIndex+1)%carouselImages.length);showCarouselSlide(carouselIndex+1);};
   }
   async function refresh(){
     try {
       const {data,error}=await db.from('sangamitra_page_settings').select('*').eq('id',1).maybeSingle();
       if(error) throw error; if(!data) return;
+      const signature=JSON.stringify([data.marquee_enabled,data.marquee_text,data.about_title,data.about_paragraph1,data.about_paragraph2,data.logo_url,data.page_mode,data.upcoming_message,data.carousel_enabled,data.carousel_title,data.carousel_autoplay_seconds,data.carousel_images]);
+      if(signature===settingsSignature) return;
       const marquee=$('sangamitraLiveMarquee');
       if(marquee) marquee.style.display=data.marquee_enabled===false?'none':'';
       if(data.marquee_enabled!==false && typeof window.setSangamitraLiveUpdates==='function') window.setSangamitraLiveUpdates([String(data.marquee_text||'').trim()||'Welcome to Sangamitra’26.']);
       setText('sangamitraPublicAboutTitle',data.about_title);
       const p1=$('sangamitraPublicAboutParagraph1'), p2=$('sangamitraPublicAboutParagraph2');
-      if(p1 && data.about_paragraph1) p1.textContent=data.about_paragraph1;
-      if(p2 && data.about_paragraph2) p2.textContent=data.about_paragraph2;
-      const logo=$('sangamitraPublicLogo'); if(logo && data.logo_url) logo.src=data.logo_url;
+      if(p1 && data.about_paragraph1 && p1.textContent!==data.about_paragraph1) p1.textContent=data.about_paragraph1;
+      if(p2 && data.about_paragraph2 && p2.textContent!==data.about_paragraph2) p2.textContent=data.about_paragraph2;
+      const logo=$('sangamitraPublicLogo'); if(logo && data.logo_url && logo.getAttribute("src")!==data.logo_url) logo.src=data.logo_url;
       const pageMode=data.page_mode==='full'?'full':'upcoming';
       let banner=$('sangamitraUpcomingPublicBanner');
       if(pageMode==='upcoming'){
@@ -4340,6 +4592,7 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
         const points=$('pointsTable'); if(points) points.style.display='none';
       } else { if(banner) banner.remove(); const main=document.querySelector('main.page'); if(main) main.style.display=''; const points=$('pointsTable'); if(points) points.style.display=''; }
       renderCarousel(data);
+      settingsSignature=signature;
       // The cross-page hash must be honoured after the published page settings
       // reveal the table. Do not force scrolling on each periodic refresh.
       if(pageMode==='full' && !pointsDeepLinkHandled && location.hash==='#pointsTable'){
@@ -4356,18 +4609,12 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
       if(!data || !data.file_url) return;
       const link=$('sangamitraRulesBookLink');
       const label=$('sangamitraRulesBookLinkText');
-      if(link){ link.href=data.file_url; link.target='_blank'; link.rel='noopener noreferrer'; }
-      if(label) label.textContent=data.title || 'Rules Book';
+      if(link && link.getAttribute("href")!==data.file_url){ link.href=data.file_url; link.target='_blank'; link.rel='noopener noreferrer'; }
+      if(label && label.textContent!==(data.title || 'Rules Book')) label.textContent=data.title || 'Rules Book';
     } catch(err){ console.warn('Could not load published Sangamitra Rules Book:',err); }
   }
-  refreshRulesBook();
-  db.channel('sangamitra-rules-book-public')
-    .on('postgres_changes',{event:'*',schema:'public',table:'sangamitra_public_documents'},refreshRulesBook)
-    .subscribe();
-  window.setInterval(refreshRulesBook,30000);
-  refresh();
-  db.channel('sangamitra-public-page-settings').on('postgres_changes',{event:'*',schema:'public',table:'sangamitra_page_settings'},refresh).subscribe();
-  window.setInterval(refresh,20000);
+  perf.watch(db,'sangamitra-rules-book-public','sangamitra_public_documents',refreshRulesBook,30000);
+  perf.watch(db,'sangamitra-public-page-settings','sangamitra_page_settings',refresh,20000);
 })();
 </script>
 
@@ -4387,12 +4634,15 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
 
     /* --- Smooth 3D Mouse Parallax --- */
     if (stage && window.matchMedia("(hover: hover)").matches) {
-        let tx = 0, ty = 0, cx = 0, cy = 0;
+        let tx = 0, ty = 0, cx = 0, cy = 0, frame = 0;
         document.addEventListener("mousemove", (e) => {
             tx = (e.clientX / window.innerWidth - 0.5) * 2;
             ty = (e.clientY / window.innerHeight - 0.5) * 2;
-        });
+            if (!frame && !document.hidden) frame = requestAnimationFrame(updateParallax);
+        }, {passive:true});
         function updateParallax() {
+            frame = 0;
+            if (document.hidden) return;
             cx += (tx - cx) * 0.06;
             cy += (ty - cy) * 0.06;
             const rotY = (cx * 7).toFixed(2);
@@ -4400,9 +4650,8 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
             const shiftX = (-cx * 22).toFixed(1);
             const shiftY = (-cy * 14).toFixed(1);
             stage.style.transform = `translate3d(${shiftX}px, ${shiftY}px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
-            requestAnimationFrame(updateParallax);
+            if (Math.abs(tx-cx)>0.002 || Math.abs(ty-cy)>0.002) frame = requestAnimationFrame(updateParallax);
         }
-        requestAnimationFrame(updateParallax);
     }
 
     /* --- Procedural Forked Lightning Bolt Generator --- */
@@ -4460,6 +4709,11 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
     }
 
     function triggerStrike() {
+        const perf=window.SangamitraPerformance;
+        if (document.hidden || (perf.mobile.matches && perf.isScrolling())) {
+            setTimeout(triggerStrike, 1200);
+            return;
+        }
         createLightningBolt();
         svg.classList.add("is-striking");
         flash.classList.remove("is-afterglow");
@@ -4474,7 +4728,7 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
         }, 110);
 
         setTimeout(() => {
-            if (Math.random() < 0.78) {
+            if (!document.hidden && !window.SangamitraPerformance.mobile.matches && Math.random() < 0.78) {
                 flash.classList.add("is-striking");
                 svg.classList.add("is-striking");
                 if (scarecrow) scarecrow.classList.add("is-lit");
@@ -4494,7 +4748,7 @@ addTilt(document.getElementById("sangamitraLogo3d"), document.getElementById("sa
         }, 560);
 
         // Next strike between 2.8s and 7.2s
-        const nextDelay = 2800 + Math.random() * 4400;
+        const nextDelay = window.SangamitraPerformance.mobile.matches ? 6500 + Math.random() * 4500 : 2800 + Math.random() * 4400;
         setTimeout(triggerStrike, nextDelay);
     }
 
